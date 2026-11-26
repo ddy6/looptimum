@@ -41,10 +41,10 @@ alias redirects correctly.
 
 ## Artwork and people
 
-The homepage banner and social previews use
-`public/brand/looptimum-landscape.png`. The banner spans the top of the homepage;
-other pages display no banner. Social metadata uses the absolute
-`https://looptimum.io` image URL.
+The title areas use `public/brand/looptimum-terrain.webp` as decorative
+artwork, with a lighter treatment on interior pages. Social previews use
+`public/brand/looptimum-landscape.png` at its absolute `https://looptimum.io`
+image URL.
 
 Browser icons use `public/favicon-looptimum.png` and
 `public/apple-touch-icon-looptimum.png`; the full-size icon is retained at

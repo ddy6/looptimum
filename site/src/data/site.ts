@@ -250,6 +250,7 @@ export const intakeQuestions = [
 
 export const repoLinks = {
   repo: "https://github.com/ddy6/looptimum",
+  bridge: "https://github.com/ddy6/looptimum_bridge",
   maintainer: "https://github.com/ddy6",
   caseStudy:
     "https://github.com/ddy6/looptimum/tree/main/docs/examples/snappyhexmesh_campaign",
