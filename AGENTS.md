@@ -11,9 +11,11 @@
 - Work in substantial, coherent engineering slices. Complete as much useful
   implementation and verification as one sweep reasonably permits without
   sacrificing quality. Avoid unnecessary approval pauses for routine work.
-- The user commits and pushes each completed slice. Leave changes uncommitted
-  and suggest a specific commit message at each handoff. Do not commit, push,
-  or create release tags as part of an engineering slice.
+- The Core engineering lead may stage and commit verified changes for an
+  assigned Core slice and push those commits to the configured upstream branch
+  without a separate operator handoff. Check the staged diff and outgoing
+  commits for unrelated work before pushing. Report the commit and branch at
+  handoff. Release tags and publication require separate operator authorization.
 - Preserve existing proxy/direct-BoTorch defaults and evaluator contracts
   while introducing optional Ax support. Keep the ordinary environment lean.
 - Verify Mypy in an environment installed from `requirements-dev.txt` without

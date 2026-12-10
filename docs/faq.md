@@ -217,18 +217,15 @@ Fix the payload and re-run `ingest`. Do not mutate the original suggested params
 
 ## Can I use this with a CLI tool instead of Python code?
 
-Yes. That is a common use case.
+Yes. If your local command reports a numeric score in JSON, use
+[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#run-the-solver-example)
+to run trials and read that score.
 
-Use `client_harness_template/run_one_eval.py` plus a custom `objective.py` that:
-
-1. launches your CLI tool/subprocess
-2. parses outputs/metrics
-3. computes a scalar objective
-4. returns `{objective, status}`
-
-See:
-
-- `examples/toy-objectives/02_subprocess_cli/`
+For bespoke scoring, use `client_harness_template/run_one_eval.py` with a custom
+`objective.py` that launches the command, computes a scalar objective from the
+output, and returns `{objective, status}`. The
+[subprocess example](../examples/toy-objectives/02_subprocess_cli/README.md)
+shows this pattern.
 
 ## Can I use this with a scheduler or cluster?
 

@@ -19,9 +19,9 @@ Follow the **[portable quickstart](quickstart/README.md)** to create a fresh
 ordinary controller, evaluate its actual suggestion and ingest the result.
 Python 3.11+ is required; the default proxy path needs no numerical packages.
 
-Controller users need the complete portable source bundle. The current wheel
-packages the preview service and optional dependency extras; it does not install
-controller templates or a controller CLI. See
+For direct controller use, generate the complete portable bundle from the source
+templates. The `looptimum` wheel packages the preview service and optional
+dependency extras. See
 [installation routes](docs/packages.md#installation-routes) before choosing a setup.
 
 The loop is small:
@@ -36,9 +36,14 @@ creates its own runtime, schemas, configuration and state directory.
 ## Connect your workload
 
 You define parameter bounds, an objective and the evaluator boundary.
-Looptimum allocates trial IDs, validates matching results and maintains local
-observations and decision traces. It does not run your domain workload or decide
-whether its outputs satisfy your project's acceptance policy.
+Your evaluator runs the workload, and you define the acceptance policy. The
+controller allocates trial IDs, validates matching results and maintains local
+observations and decision traces.
+
+For a local command-line evaluator that reports a numeric score in JSON,
+[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#run-the-solver-example)
+runs bounded trials with its bundled proxy controller. It passes trial
+parameters to your evaluator and reads the existing score from its JSON output.
 
 The [integration guide](docs/integration-guide.md) covers evaluator wiring,
 measurement design, failures and ingest retries. The

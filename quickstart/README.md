@@ -5,9 +5,9 @@ You need Python **3.11 or newer**, a shell with `mktemp`, and a Looptimum source
 checkout. The default proxy backend uses the Python standard library; no
 numerical packages or service installation are required.
 
-The published wheel packages the preview service, not the controller templates
-or a controller CLI. Use the complete portable source copy below. See
-[installation routes](../docs/packages.md#installation-routes) for alternatives.
+This walkthrough uses a complete portable source copy. The `looptimum` wheel
+packages the preview service. See
+[installation routes](../docs/packages.md#installation-routes) for other setups.
 
 ## Create and run a portable campaign
 
@@ -50,10 +50,14 @@ the rest of the bundle, does not create a usable campaign.
 
 ## Connect your evaluator
 
-Replace the synthetic evaluation step with your own function, command or job.
-Keep the suggested `trial_id` and `params` unchanged; return your configured
-objective names and direction. The [integration guide](../docs/integration-guide.md)
-explains the result contract, adapter and failure policy.
+For a local command-line evaluator that reports a numeric score in JSON, see
+[how to use Looptimum Bridge](../docs/integration-guide.md#connect-an-evaluator).
+
+For direct controller use, replace the synthetic evaluation step with your own
+function, command or job. Keep the suggested `trial_id` and `params` unchanged
+and return your configured objective names and direction. The
+[integration guide](../docs/integration-guide.md) explains the result contract,
+adapter and failure policy.
 
 Public parameter types are `float`, `int`, `bool` and `categorical`. Conditional
 parameters and backend-specific limits are explained in the

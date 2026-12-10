@@ -1,6 +1,10 @@
 # macOS
 .DS_Store
 
+# Local Harness configuration and scratch files
+.harness/
+.harness-scratch/
+
 # Python caches / bytecode
 __pycache__/
 *.py[cod]

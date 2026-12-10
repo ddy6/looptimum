@@ -1,7 +1,7 @@
 # Documentation map
 
-Choose the task you need now. Start with a portable campaign, then follow the
-integration and recovery references as your evaluator becomes more demanding.
+Choose the task you need now. Start with the run and integration guides to set
+up an evaluator, then use the recovery guides for interrupted campaigns.
 
 ## Run
 
@@ -13,6 +13,7 @@ integration and recovery references as your evaluator becomes more demanding.
 ## Integrate
 
 - [Integration guide](./integration-guide.md): evaluator boundary, measurement and result policy.
+- [Looptimum Bridge](./integration-guide.md#connect-an-evaluator) for a local command-line evaluator that reports a numeric score in JSON.
 - [Harness file map](../client_harness_template/README.md) and [adapter implementation](../client_harness_template/README_INTEGRATION.md).
 - [Quick reference](./quick-reference.md): CLI and payload contracts.
 - [Batch/async workers](./examples/batch_async/README.md), [starter kit](./integration-starter-kit.md), and [AWS Batch](./aws-batch-integration.md).

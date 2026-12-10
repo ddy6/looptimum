@@ -1,20 +1,21 @@
 # Integration Guide
 
-Start with the [portable quickstart](../quickstart/README.md), then replace its
-synthetic evaluator with your own workload. Looptimum selects settings and
-records results; your function, executable, scheduler or lab process runs the
-experiment in its own environment.
+Start by choosing how to [connect an evaluator](#connect-an-evaluator). The
+[portable quickstart](../quickstart/README.md) shows how to run the controller
+directly with a synthetic evaluator you can replace with your own workload.
+Looptimum selects settings and records results. Your function, executable,
+scheduler or lab process runs the experiment in its own environment.
 
 ## The evaluator boundary
 
-A campaign is a complete portable controller: configuration, parameter/objective
+A direct controller campaign includes configuration, parameter and objective
 contracts, runtime modules, schemas and local state. Keep one controller per
 campaign while establishing the integration. The
-[template map](../templates/README.md) describes backend choices;
-[installation routes](./packages.md#installation-routes) distinguish the portable
-controller from the service wheel.
+[template map](../templates/README.md) describes backend choices. See the
+[installation routes](./packages.md#installation-routes) for the portable
+controller, Bridge and the preview service.
 
-The loop has three responsibilities:
+The direct controller workflow has three steps:
 
 1. `suggest --json-only` allocates a trial and emits its JSON identity/parameters.
 2. Your evaluator consumes that exact suggestion and produces a result file.
@@ -43,7 +44,14 @@ locking, duplicate ingest and lifecycle behavior.
 
 ## Connect an evaluator
 
-Use the [client harness implementation guide](../client_harness_template/README_INTEGRATION.md)
+If your local command-line evaluator reports a numeric score in JSON, follow the
+[Looptimum Bridge quickstart](https://github.com/ddy6/looptimum_bridge#run-the-solver-example).
+Use a TOML manifest to specify the command and parameter bounds and select
+the score from the JSON output. Bridge invokes the evaluator and records the
+result with its bundled proxy controller.
+
+For a custom Python adapter, use the
+[client harness implementation guide](../client_harness_template/README_INTEGRATION.md)
 for `run_one_eval.py`, its local `evaluate(params)` interface, and failure
 options. The harness [file map](../client_harness_template/README.md) identifies
 optional scheduler, AWS and tracker helpers.
@@ -67,8 +75,9 @@ needs only Python's standard library. Keep result files until ingest succeeds.
 
 Choose a small set of controllable settings that can plausibly change the
 measurement. Record units, safe bounds, categorical choices and conditional
-relationships in the [search-space contract](./search-space.md). Put optimization
-targets in `objective_schema.json`; use separate `measurement_metrics` for
+relationships in the [search-space contract](./search-space.md). For a direct
+controller campaign, set optimization targets in `objective_schema.json` and use
+separate `measurement_metrics` for
 [contract-2 constraint-only observations](./ax-contract2.md#measurements-and-standard-errors).
 General templates support `float`, `int`, `bool` and `categorical`; consult the
 [Ax support matrix](./ax-support-matrix.md) before selecting that backend.
@@ -98,9 +107,9 @@ The evaluator owns domain validity and acceptance. The
 
 ## Results and failure handling
 
-Every result must keep the suggested `trial_id` and exact `params` and include
-all configured objective keys. Current statuses are `ok`, `failed`, `killed`
-and `timeout`; legacy `success` is normalized by ingest.
+For direct controller ingest, every result must keep the suggested `trial_id`
+and exact `params` and include all configured objective keys. Current statuses
+are `ok`, `failed`, `killed` and `timeout`. Ingest normalizes legacy `success`.
 
 | Outcome | Objective values | Additional handling |
 | --- | --- | --- |
@@ -122,10 +131,10 @@ returned payloads and persisted artifacts; see
 
 ## Retry and resume
 
-If ingest fails, retain the completed result and compare it with the pending
-trial and contract. Correct a malformed payload without rerunning a completed
-expensive evaluation. Identical duplicate ingestion succeeds as a no-op;
-conflicting replay or mismatched parameters is rejected.
+If direct controller ingest fails, retain the completed result and compare it
+with the pending trial and contract. Correct a malformed payload without
+rerunning a completed expensive evaluation. Identical duplicate ingestion
+succeeds as a no-op. Conflicting replay or mismatched parameters is rejected.
 
 After a restart, inspect `status` and pending work before allocating again.
 Use [operational semantics](./operational-semantics.md) for exact state rules and

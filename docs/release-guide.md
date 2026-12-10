@@ -2,8 +2,9 @@
 
 This repository publishes releases from reviewed commits and GitHub tags.
 Changing package metadata or writing release notes does not publish a release.
-The owner commits and pushes engineering slices; do not create a tag while
-required checks are pending. There is no PyPI publication or website server
+The Core engineering lead may commit and push verified engineering slices.
+Creating a release tag or publishing a release requires separate operator
+authorization and completion of the required checks. There is no PyPI publication or website server
 step in this procedure.
 
 Published tags and releases are immutable. Both `v1.0.0` and `v1.1.0` are already

@@ -15,11 +15,12 @@ If you want to talk through fit or timing, reach out at
 | --- | --- | --- |
 | Portable ordinary controller / default proxy | Complete controller, local runtime and schemas; no numerical stack | [Portable quickstart](../quickstart/README.md) |
 | Portable controller with native Ax | Same controller interface plus optional numerical dependencies | [Ax CPU/offline installation](./ax-installation.md) and [backend guide](./ax-backend.md) |
+| Looptimum Bridge (`looptimum-bridge`) | Standalone CLI with a bundled proxy controller for local evaluators that report a numeric score in JSON | [Bridge quickstart](https://github.com/ddy6/looptimum_bridge#run-the-solver-example) |
 | `looptimum` wheel and optional extras | Preview `service` package and selected dependencies; no controller templates or installed controller CLI | [Service API preview](./service-api-preview.md) |
 
-A raw controller script is not a complete portable campaign. Use the supported
-generator with stock templates and keep the copied runtime, configuration,
-schemas and license together. See [templates](../templates/README.md).
+For direct controller use, generate the complete portable bundle from the stock
+templates and keep the copied runtime, configuration, schemas and license
+together. See [templates](../templates/README.md).
 
 `pip install '.[ax]'` requests optional dependencies from a source checkout;
 it does not replace the matching-target CPU wheelhouse workflow, complete hash
@@ -85,7 +86,9 @@ Still self-run. Not a hosted SaaS handoff.
 
 ## A practical rule of thumb
 
-Start with the repo unless there is already a known need for preview surfaces, tighter support, or identity and governance work.
+Start with the Bridge quickstart for a local command-line evaluator that reports
+a numeric score in JSON. Use the portable quickstart to wire your own evaluation
+loop. See the preview and pilot routes above for API, governance or support needs.
 
 If the fit is still unclear, start with the pilot-fit docs:
 [`PILOT.md`](../PILOT.md) and [`intake.md`](../intake.md).
