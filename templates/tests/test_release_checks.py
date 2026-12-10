@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import shutil
 import subprocess
+import sys
 import tomllib
 import zipfile
 from pathlib import Path
@@ -17,6 +19,16 @@ SPEC = importlib.util.spec_from_file_location("release_checks", ROOT / "scripts/
 assert SPEC and SPEC.loader
 checks = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checks)
+
+
+def test_lean_check_uses_the_interpreters_visible_modules(tmp_path):
+    command = [sys.executable, "-S", str(ROOT / "scripts/check_release.py"), "--check-lean"]
+    env = dict(os.environ, PYTHONPATH=str(tmp_path))
+    subprocess.run(command, env=env, check=True)
+    (tmp_path / "numpy.py").touch()
+    result = subprocess.run(command, env=env, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "optional packages: numpy" in result.stdout
 
 
 def checkout(tmp_path):

@@ -39,9 +39,6 @@ Typical scope:
 - review runtime, security, and operating constraints
 - recommend whether to proceed now, reframe the pilot, or defer
 
-This is the right starting point when the main question is not "can we run the
-loop?" but "are we framing the right problem so the pilot does not waste runs?"
-
 ### Pilot Integration Sprint
 
 Wire Looptimum into a real evaluation workflow, validate a one-trial preflight,
@@ -69,24 +66,17 @@ Typical scope:
 
 ## Scoping Posture
 
-Scope and delivery are tailored to the project.
-Contact for scope rather than relying on rigid public pricing or fixed
-delivery templates.
-
-Looptimum is not positioned as a hosted SaaS platform.
-The core value is a reliable, auditable outer loop that can run in the
-client's environment.
+Agree on evaluation budget, deliverables and support during scoping. The client runs the campaign in its own environment.
 
 ## Start Here
 
 If you are evaluating fit for a pilot:
 
-1. Read this page.
-2. Send a short note to [contact@looptimum.io](mailto:contact@looptimum.io)
+1. Send a short note to [contact@looptimum.io](mailto:contact@looptimum.io)
    or fill out [`intake.md`](./intake.md).
-3. Review [`docs/pilot-checklist.md`](./docs/pilot-checklist.md) for pilot
+2. Review [`docs/pilot-checklist.md`](./docs/pilot-checklist.md) for pilot
    execution expectations.
-4. Review [`docs/integration-guide.md`](./docs/integration-guide.md) if you
+3. Review [`docs/integration-guide.md`](./docs/integration-guide.md) if you
    already have a likely evaluator path.
 
 Security or data-handling questions can be reviewed against

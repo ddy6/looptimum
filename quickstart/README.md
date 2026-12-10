@@ -32,16 +32,10 @@ python3 run_bo.py status --project-root .
 ```
 <!-- portable-quickstart:end -->
 
-The initial status has zero observations and zero pending trials. `suggest`
-allocates a pending trial and writes its actual `trial_id` and `params` to
-`suggestion.json`. The synthetic helper evaluates those settings and writes
-the matching result to `result.json`; it does not reuse a bundled sample result.
-
-Inspect the two files to see the boundary: the result keeps the same ID and
-parameters and supplies a finite `loss` with `status: "ok"`. After ingest,
-status reports one observation, zero pending trials, an advanced next trial ID,
-and that successful trial as `best`. This proves the wiring, not an optimization
-benefit on your workload. Coordinates and timestamps are not fixed expectations.
+Compare `suggestion.json` and `result.json`. They should contain the same
+`trial_id` and `params`, with a finite `loss` and `status: "ok"` in the result.
+Status starts with zero observations and ends with one, zero pending trials,
+an advanced next trial ID and the successful trial as `best`.
 
 Keep the directory path to resume this campaign. For persistent work, use an
 empty directory in your own project instead of temporary storage. Copying

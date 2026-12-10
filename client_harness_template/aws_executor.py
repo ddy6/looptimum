@@ -18,7 +18,6 @@ from aws_models import (
 
 _RESULT_KEYS = {"status", "objective", "penalty_objective", "terminal_reason"}
 _CANONICAL_STATUSES = {"ok", "failed", "killed", "timeout"}
-_TERMINAL_RECORD_STATUSES = {"succeeded", "failed", "killed", "timeout"}
 _RUNNING_AWS_STATUSES = {"SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING"}
 _JOB_NAME_CHARS = re.compile(r"[^A-Za-z0-9_-]+")
 
@@ -374,8 +373,6 @@ def evaluate_via_batch(
         _save_recovery_record(config, record)
     else:
         record = existing
-        if record.status in _TERMINAL_RECORD_STATUSES and record.canonical_result is not None:
-            return cast(CanonicalEvalResult, dict(record.canonical_result))
 
     if record.status != "succeeded":
         _, terminal_result = wait_for_batch_job(batch_client, record, config)

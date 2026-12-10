@@ -1,19 +1,8 @@
 # Recovery Playbook
 
-This is the operator runbook for interrupted or degraded
-`suggest -> evaluate -> ingest` workflows.
-Use this page for "what to do now" actions.
-Normative contract semantics remain in `docs/operational-semantics.md`.
-
-## Scope
-
-This playbook covers:
-
-- interrupted consumers / controller restarts
-- ingest failures and replay handling
-- stale pending trial recovery
-- reset archive inventory / restore / prune handling
-- canceled/killed/timeout operational handling in local and CI runs
+Use this runbook for interrupted evaluations, ingest replay, stale trials and
+archive recovery. See [operational semantics](operational-semantics.md) for
+the state and locking guarantees.
 
 ## Fast Triage
 

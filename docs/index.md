@@ -1,13 +1,10 @@
 # Documentation map
 
-Choose the task you need now. Start with the run and integration guides to set
-up an evaluator, then use the recovery guides for interrupted campaigns.
-
 ## Run
 
 - [Portable quickstart](../quickstart/README.md): one fresh ordinary proxy campaign.
 - [Template choices](../templates/README.md) and [installation routes](./packages.md#installation-routes).
-- [ETL/pipeline walkthrough](../quickstart/etl-pipeline-knob-tuning.md) for a worked application.
+- [ETL/pipeline walkthrough](../quickstart/etl-pipeline-knob-tuning.md) for adapting the loop to your own job.
 - [Use cases and fit](./use-cases.md), [FAQ](./faq.md), and [pilot checklist](./pilot-checklist.md).
 
 ## Integrate

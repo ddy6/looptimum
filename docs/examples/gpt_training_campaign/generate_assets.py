@@ -8,7 +8,6 @@ import csv
 import json
 from decimal import Decimal
 from pathlib import Path
-from typing import Iterable
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_ROOT.parents[2]
@@ -88,15 +87,6 @@ def _svg_document(width: int, height: int, title: str, description: str) -> list
         "</style>",
         f'<rect width="{width}" height="{height}" rx="18" fill="#ffffff"/>',
     ]
-
-
-def _write_svg(path: Path, lines: Iterable[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def _fmt(value: float) -> str:
-    return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
 def _progression_svg(rows: list[dict[str, str]]) -> str:

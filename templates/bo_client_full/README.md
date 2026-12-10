@@ -13,16 +13,6 @@ See the [template map](../README.md) for the complete CLI/backend boundary and
 [effective configuration](../../docs/how-it-works.md#effective-and-ignored-configuration)
 for ignored sample settings.
 
-## Path Guidance
-
-- Running this template directly means you are on the repo path.
-- Optional preview service/dashboard/auth/coordination layers sit on top of the
-  same file-backed runtime and are not required for this template.
-- High-level path overview:
-  `../../docs/packages.md`
-- Public compatibility posture:
-  `../../docs/stability-guarantees.md`
-
 ## Backends
 
 - `rbf_proxy`: always available, no extra dependencies
@@ -67,33 +57,17 @@ Or set `feature_flags.enable_botorch_gp` to `true` in config.
 
 ## Notes
 
-- JSON (`.json`) is the required contract format.
-- preview flags in `feature_flags` are active service-registry gates; they
-  do not start services inside the standalone CLI.
-- Acquisition logs record selected backend and fallback reason when applicable.
-- Constrained decisions also record feasibility metadata; all-infeasible
-  attempts are logged before `suggest` exits nonzero.
-- Mutating commands use an exclusive lock (`state/.looptimum.lock`) with
-  wait+timeout behavior and optional `--fail-fast`.
-- `suggest` keeps count-1 output backward compatible, supports locked batches
-  via `--count N` / `bo_config.batch_size`, and can emit worker-oriented
-  JSONL with `--jsonl`.
-- `max_pending_trials`, when configured, rejects the whole requested batch
-  before pending state is mutated.
-- `import-observations` supports strict and permissive warm-start seeding;
-  permissive runs write reports under `state/import_reports/`.
-- `export-observations` writes canonical JSONL or flat CSV rows from
-  authoritative state for future campaign seeding.
-- optional worker leases add `lease_token` to suggestions and require matching
-  `--lease-token` on `heartbeat` / `ingest`.
-- Runtime artifacts include `state/event_log.jsonl`, per-trial manifests in
-  `state/trials/trial_<id>/manifest.json`, and explicit report outputs.
-- Archive-management commands cover inventory (`list-archives`), rollback
-  (`restore`), and retention cleanup (`prune-archives`).
-- Read-only `health` and `metrics` expose lock, status, retention, and
-  governance summaries without mutating campaign state.
-- Multi-objective manifests and reports preserve raw `objective_vector` values,
-  scalarized ranking metadata, and Pareto summaries.
+Contracts are JSON. Mutating commands lock `state/.looptimum.lock`;
+`--fail-fast` exits on contention. `suggest --count N --jsonl` allocates
+a batch within `max_pending_trials`. With worker leases enabled, pass the
+suggestion's `lease_token` to `heartbeat` and `ingest`.
+
+Keep the campaign directory to resume. Consult `experiment_interface.md`
+for matching IDs, parameters and result fields. Inspect `state/event_log.jsonl`
+and trial manifests for lifecycle events, and `state/acquisition_log.jsonl`
+for suggestion decisions. Preview service routes require the corresponding
+registry flags. Run `python3 run_bo.py --help` for import/export, reports,
+health, archive and recovery commands.
 
 ## Example Payloads
 
@@ -103,18 +77,3 @@ Or set `feature_flags.enable_botorch_gp` to `true` in config.
   `penalty_objective`)
 - `examples/example_run.sh [results-file]`: run script; optional arg selects
   which sample payload to ingest
-
-## Cross-Repo References
-
-- Tiny end-to-end objective loop:
-  `examples/toy_objectives/03_tiny_quadratic_loop/`
-- Golden decision-trace sample:
-  `docs/examples/decision_trace/golden_acquisition_log.jsonl`
-- Multi-objective example pack:
-  `docs/examples/multi_objective/README.md`
-- Batch + async worker example pack:
-  `docs/examples/batch_async/README.md`
-- Warm-start import/export example pack:
-  `docs/examples/warm_start/README.md`
-- Text transcript of `suggest -> evaluate -> ingest -> status`:
-  `docs/examples/decision_trace/cli_transcript.md`

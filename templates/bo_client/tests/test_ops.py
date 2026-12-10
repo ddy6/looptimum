@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import parse_suggestion, run_cmd
+from ordinary_test_helpers import parse_suggestion, run_cmd
 
 _LOCK_HOLDER_SCRIPT = "\n".join(
     [

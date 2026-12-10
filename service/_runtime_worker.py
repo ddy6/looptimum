@@ -84,13 +84,13 @@ def resolve_runtime_lock_timeout_seconds(root: Path, cli_override: float | None 
 
 def _load_campaign_context(
     root: Path,
-) -> tuple[Path, ModuleType, Any, JSONDict, dict[str, Path], JSONDict, JSONDict]:
+) -> tuple[Path, Any, JSONDict, dict[str, Path], JSONDict, JSONDict]:
     validated_root, runtime_module = _load_campaign_runtime(root)
     runtime_any = cast(Any, runtime_module)
     cfg, paths = _load_runtime_cfg(validated_root, runtime_module)
     state = cast(JSONDict, runtime_any.load_state(paths["state_file"]))
     objective_cfg = cast(JSONDict, runtime_any._load_objective_config(validated_root, cfg))
-    return validated_root, runtime_module, runtime_any, cfg, paths, state, objective_cfg
+    return validated_root, runtime_any, cfg, paths, state, objective_cfg
 
 
 def _load_jsonl_rows(path: Path) -> list[JSONDict]:
@@ -342,7 +342,6 @@ def _build_trial_record(
 def build_trial_summaries(root: Path) -> JSONDict:
     (
         validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         paths,
@@ -383,7 +382,6 @@ def build_trial_summaries(root: Path) -> JSONDict:
 def load_trial_detail(root: Path, trial_id: int) -> JSONDict:
     (
         validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         paths,
@@ -415,7 +413,6 @@ def load_trial_detail(root: Path, trial_id: int) -> JSONDict:
 def build_best_timeseries(root: Path) -> JSONDict:
     (
         _validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         _paths,
@@ -513,7 +510,6 @@ def build_best_timeseries(root: Path) -> JSONDict:
 def build_alert_payload(root: Path) -> JSONDict:
     (
         _validated_root,
-        _runtime_module,
         runtime_any,
         cfg,
         paths,
@@ -557,7 +553,6 @@ def build_alert_payload(root: Path) -> JSONDict:
 def load_decision_trace_payload(root: Path) -> JSONDict:
     (
         validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         paths,
@@ -576,7 +571,6 @@ def load_decision_trace_payload(root: Path) -> JSONDict:
 def load_report_markdown_text(root: Path) -> tuple[str, str]:
     (
         validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         paths,
@@ -596,7 +590,6 @@ def load_report_markdown_text(root: Path) -> tuple[str, str]:
 def load_decision_trace_text(root: Path) -> tuple[str, str]:
     (
         validated_root,
-        _runtime_module,
         runtime_any,
         _cfg,
         paths,

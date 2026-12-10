@@ -1,11 +1,6 @@
 # Starter-Kit Integration Example Pack
 
-Reference starter assets for the optional Workstream 9 integration surface.
-
-This pack uses placeholder paths rooted at `/campaign` so the files stay
-portable and do not embed any local machine paths.
-
-Included:
+Replace `/campaign` with the campaign root when adapting these files.
 
 - `starterkit_config.webhook.json`: example sidecar config for replaying
   `state/event_log.jsonl` into a webhook target

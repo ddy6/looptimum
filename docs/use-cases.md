@@ -1,8 +1,5 @@
 # Use Cases and Fit
 
-This page frames Looptimum in cross-vertical language for teams that run
-expensive evaluations and need a reliable `suggest -> evaluate -> ingest` loop.
-
 ## First-Principles Fit
 
 Looptimum is a strong fit when:
@@ -75,11 +72,9 @@ Why this is a fit:
 - supports local/offline execution paths
 - keeps optimization artifacts auditable for experiment review
 
-## Case-Study Gallery (Equal Mainstream/Specialized Coverage)
+## Illustrative optimization scenarios
 
-The gallery below is intentionally balanced across mainstream and specialized
-workloads. Each row states what is tuned and the scalar score fed into
-`ingest`.
+Each row pairs adjustable parameters with an example scalar score.
 
 | Segment | Scenario | What is being optimized | Score definition (example) |
 |---|---|---|---|
@@ -120,9 +115,6 @@ Practical guidance:
 - invalid parameter combinations discovered during execution
 - noisy/stochastic evaluations
 - budget limits that require tight trial prioritization
-
-These are expected and should be addressed through clear objective and failure
-policy design.
 
 ## Weaker-Fit Cases
 

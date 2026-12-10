@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import time
 
-from conftest import parse_suggestion, run_cmd
+from ordinary_test_helpers import parse_suggestion, run_cmd
 
 
 def _read_state(template_copy):

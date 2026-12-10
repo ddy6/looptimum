@@ -2,8 +2,7 @@
 
 Use [the integration guide](../docs/integration-guide.md) to define your evaluator
 boundary, then follow [adapter setup](./README_INTEGRATION.md) to implement it.
-The default `objective.py` is a stub; it does not run a successful evaluation
-until you supply an implementation.
+Supply an `evaluate(params)` implementation in place of the default stub.
 
 ## Files by task
 
@@ -15,11 +14,8 @@ until you supply an implementation.
 | Deliver event webhooks | `starterkit_config.py`, `starterkit_events.py` |
 | Export observations to optional trackers | `starterkit_tracking.py`, `starterkit_mlflow.py`, `starterkit_wandb.py` |
 
-Scalar callbacks populate the primary objective; dictionary callbacks can supply
-a complete objective vector and the extended fields below. Optional executors
-and sidecars have their own dependencies and operating requirements; see
-[AWS Batch](../docs/aws-batch-integration.md) and the
-[integration starter kit](../docs/integration-starter-kit.md).
+See [AWS Batch](../docs/aws-batch-integration.md) and the
+[integration starter kit](../docs/integration-starter-kit.md) for optional dependencies.
 
 Tracking uses the controller's configured artifact paths, including custom
 state, reports and trial manifests. A complete portable controller provides the
@@ -35,5 +31,5 @@ map and named `objective_sems`, `measurements`, `measurement_sems` and optional
 `scalarized_sem`. It forwards these fields and the suggestion's payload version;
 an `objective` alias must agree with the primary map entry. The controller
 validates configured names, score-SEM rules and per-modeled-metric campaign
-coverage. See [Ax contract 2](../docs/ax-contract2.md). Scalar callbacks and existing
-non-ok/null-objective behavior retain their established shape.
+coverage. A scalar callback supplies the primary objective. Non-ok results use
+null objective values. See [Ax contract 2](../docs/ax-contract2.md).

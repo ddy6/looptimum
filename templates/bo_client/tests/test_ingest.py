@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from conftest import parse_suggestion, run_cmd
+from ordinary_test_helpers import parse_suggestion, run_cmd
 
 
 def _conditional_parameter_space() -> dict:

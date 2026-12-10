@@ -1,8 +1,6 @@
 # Client Intake (Optimization Integration + Pilot Setup)
 
-Use this intake to define the optimization problem and the minimum integration details needed to run a Looptimum pilot.
-
-Fill in what you know. Unknown items can be marked `TBD`.
+Complete the fields you know and mark open questions `TBD`.
 
 Use the [parameter-selection guidance](docs/search-space.md#choose-a-useful-parameter-space)
 and [objective-design guidance](docs/integration-guide.md#choose-parameters-and-define-the-measurement)

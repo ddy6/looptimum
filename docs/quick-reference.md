@@ -169,21 +169,10 @@ Reference assets:
   set `feature_flags.enable_multi_controller_preview = true`, and coordinated
   `suggest` / `ingest` / `reset` / `restore` acquire a service-owned
   controller lease before entering the existing runtime file lock.
-- role matrix:
-  - `viewer`: read-only API, dashboard, and exports
-  - `operator`: `viewer` plus `suggest` and `ingest`
-  - `admin`: `operator` plus campaign registration, `reset`, and `restore`
+- See the [role matrix](auth-preview.md#role-matrix) for route permissions.
 
-Reference assets:
-
-- `docs/service-api-preview.md`
-- `docs/dashboard-preview.md`
-- `docs/auth-preview.md`
-- `docs/coordination-preview.md`
-- `docs/examples/service_api_preview/README.md`
-- `docs/examples/dashboard_preview/README.md`
-- `docs/examples/auth_preview/README.md`
-- `docs/examples/coordination_preview/README.md`
+The [service API guide](service-api-preview.md) covers endpoints, feature gates
+and example responses. See [coordination](coordination-preview.md) for lease behavior.
 
 Dashboard companion note:
 

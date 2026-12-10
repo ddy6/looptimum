@@ -404,5 +404,10 @@ def test_evaluate_via_batch_resumes_from_existing_recovery_record_without_resubm
     assert batch_client.submit_calls == []
     assert batch_client.describe_calls == (1 if saved_status == "submitted" else 0)
     get_count = len(s3_client.get_calls)
+    monkeypatch.setattr(
+        aws_executor,
+        "build_aws_session",
+        lambda profile, region: pytest.fail("Completed replay must not open an AWS session"),
+    )
     assert aws_executor.evaluate_via_batch(_request(), config=config) == result
     assert len(s3_client.get_calls) == get_count

@@ -10,7 +10,6 @@ GOLDEN_LOG = REPO_ROOT / "docs" / "examples" / "decision_trace" / "golden_acquis
 REGEN_SCRIPT = REPO_ROOT / "docs" / "examples" / "decision_trace" / "regenerate_golden_log.sh"
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 PYPROJECT = REPO_ROOT / "pyproject.toml"
-TYPE_SAFETY_DOC = REPO_ROOT / "docs" / "type-safety.md"
 MULTI_OBJECTIVE_EXAMPLE = REPO_ROOT / "docs" / "examples" / "multi_objective"
 BATCH_ASYNC_EXAMPLE = REPO_ROOT / "docs" / "examples" / "batch_async"
 WARM_START_EXAMPLE = REPO_ROOT / "docs" / "examples" / "warm_start"
@@ -65,12 +64,13 @@ def test_ci_workflow_contains_blocking_mypy_job() -> None:
     text = CI_WORKFLOW.read_text(encoding="utf-8")
     assert "typecheck:" in text
     assert "Type Check (mypy, py3.12)" in text
-    assert "python -m mypy" in text
+    assert "python -I scripts/check_release.py --check-lean" in text
+    assert "python -I -m mypy" in text
     assert "python -m pytest -q templates client_harness_template/tests service/tests" in text
     assert "service/*.py" in text
 
 
-def test_mypy_scope_and_type_safety_doc_are_present() -> None:
+def test_mypy_scope_and_strictness() -> None:
     assert PYPROJECT.exists(), f"missing pyproject: {PYPROJECT}"
     payload = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
     tool_cfg = payload.get("tool", {})
@@ -84,14 +84,6 @@ def test_mypy_scope_and_type_safety_doc_are_present() -> None:
     assert "client_harness_template/starterkit_*.py" in files
     assert mypy_cfg.get("disallow_untyped_defs") is True
     assert mypy_cfg.get("disallow_any_generics") is True
-
-    assert TYPE_SAFETY_DOC.exists(), f"missing type-safety doc: {TYPE_SAFETY_DOC}"
-    doc_text = TYPE_SAFETY_DOC.read_text(encoding="utf-8")
-    assert "Type-checking tool: `mypy`." in doc_text
-    for pattern in files:
-        assert f"`{pattern}`" in doc_text
-    assert "`service/*.py`" in doc_text
-    assert "`client_harness_template/starterkit_*.py`" in doc_text
 
 
 def test_multi_objective_example_pack_has_expected_artifacts() -> None:

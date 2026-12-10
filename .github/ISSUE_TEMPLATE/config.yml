@@ -8,7 +8,7 @@ contact_links:
     about: Start here for contract and integration workflow details.
   - name: Stability Guarantees
     url: https://github.com/ddy6/looptimum/blob/main/docs/stability-guarantees.md
-    about: Compatibility and breaking-change policy for the `v0.2.x` line.
+    about: Current compatibility and breaking-change policy.
   - name: Discussions (secondary)
     url: https://github.com/ddy6/looptimum/discussions
     about: Optional community Q&A. Use Issues for actionable feedback/backlog items.

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from conftest import parse_suggestion, run_cmd
+from ordinary_test_helpers import parse_suggestion, run_cmd
 
 
 def test_resume_restores_state_and_trial_ids(template_copy) -> None:

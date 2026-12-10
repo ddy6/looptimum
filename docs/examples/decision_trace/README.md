@@ -1,7 +1,5 @@
 # Decision-Trace Examples
 
-This folder holds Phase 6 trust-building decision-trace artifacts:
-
 - `golden_acquisition_log.jsonl`: deterministic sample acquisition log
 - `golden_acquisition_log.md`: field-by-field annotation and generation command
 - `cli_transcript.md`: text transcript of `suggest -> evaluate -> ingest -> status`
@@ -13,14 +11,7 @@ Current sample characteristics:
 - explicit `surrogate_backend` on every record
 - nested `constraint_status` metadata on every record
 
-These artifacts are integration/audit references, not benchmark claims.
-
-Note:
-
-- The golden log export uses normalized synthetic timestamps so regenerated files
-  are stable in version control.
-
-Regeneration command:
+The export uses normalized synthetic timestamps. To regenerate the golden log:
 
 ```bash
 bash docs/examples/decision_trace/regenerate_golden_log.sh

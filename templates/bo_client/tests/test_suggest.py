@@ -8,7 +8,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import parse_jsonl_suggestions, parse_suggestion, parse_suggestion_bundle, run_cmd
+from ordinary_test_helpers import (
+    parse_jsonl_suggestions,
+    parse_suggestion,
+    parse_suggestion_bundle,
+    run_cmd,
+)
 
 
 def _latest_log_record(template_copy: Path) -> dict:

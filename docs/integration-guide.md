@@ -1,10 +1,7 @@
 # Integration Guide
 
-Start by choosing how to [connect an evaluator](#connect-an-evaluator). The
-[portable quickstart](../quickstart/README.md) shows how to run the controller
-directly with a synthetic evaluator you can replace with your own workload.
-Looptimum selects settings and records results. Your function, executable,
-scheduler or lab process runs the experiment in its own environment.
+Choose how to [connect an evaluator](#connect-an-evaluator), or run the
+[portable quickstart](../quickstart/README.md) with the synthetic evaluator.
 
 ## The evaluator boundary
 

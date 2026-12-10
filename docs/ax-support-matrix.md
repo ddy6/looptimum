@@ -50,19 +50,11 @@ release identity.
 | Complete-batch rejection, worker timeout/malformed response, process exits, lost snapshots, archive/restore and canonical result delivery | [Expanded recovery suite](../templates/tests/test_ax_recovery.py), reused transaction and fault hooks for both formats |
 | Synthetic paired evidence with fixed calls, explicit failures and restore receipts | [Repaired-source full matrix](../benchmarks/ax_capabilities/repaired/readout.md): 40/40 campaigns, 960/960 new calls, independent metric/count and 25-checkpoint restore audits; original failed evidence retained separately |
 
-The four required Ax OS/Python CI lanes include all three new capability suites
-with missing-dependency skip protection. Local passes do not claim those remote
-lanes passed on an uncommitted revision.
-
-Eligible contract-2 forbidden finite choices are pruned exactly from the Ax
-generation space; remaining rules use bounded rejection. Before that repair,
-typed-space seed 41 exhausted eight attempts on forbidden arms without allocating
-its next trial; the approved time extension made no additional evaluator calls.
-The [original readout](../benchmarks/ax_capabilities/readout.md) retains that
-incomplete case. The [repaired-source matrix](../benchmarks/ax_capabilities/repaired/readout.md)
-completed all 40 campaigns, including seed 41, with zero compiled forbidden-branch
-rejections. Remaining post-filtered rules can still reach the attempt limit
-without a feasible proposal.
+All four Ax OS/Python lanes require these capability suites. The
+[original readout](../benchmarks/ax_capabilities/readout.md) documents a
+forbidden-branch generation failure. Contract 2 prunes eligible finite
+choices exactly. Other forbidden rules still use bounded rejection and can
+exhaust the attempt limit without allocating a trial.
 
 ## Explicit limits
 

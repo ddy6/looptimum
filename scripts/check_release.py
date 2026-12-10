@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib.util
 import json
 import re
 import subprocess
@@ -17,6 +18,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+OPTIMIZER_MODULES = ("ax", "botorch", "torch", "gpytorch", "numpy", "scipy")
 
 
 def constant(path: Path, name: str) -> Any:
@@ -155,7 +157,7 @@ def installation_errors(root: Path, executable: str) -> list[str]:
                 "-c",
                 "import json,importlib.metadata as m,importlib.util as u; "
                 "print(json.dumps(dict(version=m.version('looptimum'),optimizer_imports="
-                "[n for n in ('ax','botorch','torch','gpytorch','numpy','scipy') if u.find_spec(n) is not None])))",
+                f"[n for n in {OPTIMIZER_MODULES!r} if u.find_spec(n) is not None])))",
             ],
             text=True,
             timeout=30,
@@ -196,11 +198,20 @@ def main() -> int:
     )
     parser.add_argument("--tag")
     parser.add_argument("--require-clean", action="store_true")
+    parser.add_argument(
+        "--check-lean",
+        action="store_true",
+        help="Require this interpreter to lack optional numerical packages",
+    )
     args = parser.parse_args()
     try:
         root = args.root.resolve()
         version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
         errors = source_errors(root, args.expected_version)
+        if args.check_lean:
+            visible = [name for name in OPTIMIZER_MODULES if importlib.util.find_spec(name)]
+            if visible:
+                errors.append(f"Lean environment exposes optional packages: {', '.join(visible)}")
         if args.wheel:
             errors.extend(wheel_errors(root, args.wheel))
         if args.installed_python:

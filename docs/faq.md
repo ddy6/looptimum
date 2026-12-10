@@ -2,29 +2,13 @@
 
 ## What is this repository?
 
-This repository provides a drop-in, file-backed Bayesian optimization loop for expensive black-box objectives.
-
-It includes:
-
-- three runnable optimization template variants
-- a client integration harness template
-- quickstart instructions
-- example integrations
-- intake and security docs
+Looptimum selects settings for expensive evaluations and saves each trial in a
+local campaign. Start with the [portable quickstart](../quickstart/README.md).
 
 ## What kinds of problems is this for?
 
-Best fit:
-
-- simulations
-- model calibration
-- black-box hyperparameter/pipeline tuning
-- large-model training/evaluation job tuning when runs are expensive
-- process optimization
-- scheduling/resource allocation (when a scalar objective can be computed)
-- pricing/marketing experiments with expensive evaluations
-
-See `docs/use-cases.md` for more detail.
+Use it for costly simulations, model calibration, training runs, process tuning
+or scheduling with measurable outcomes. See [use cases and fit](use-cases.md).
 
 ## What does "file-based" mean?
 
@@ -39,38 +23,20 @@ Typical flow:
 
 ## What is the repo path versus the preview path?
 
-The default path is still the repo path: run one of the templates directly and
-keep the loop file-backed under local `state/`.
-
-The preview path is optional and adds a self-run service layer around the same
-underlying runtime:
-
-- `docs/service-api-preview.md`
-- `docs/dashboard-preview.md`
-- `docs/auth-preview.md`
-- `docs/coordination-preview.md`
-
-Those preview surfaces are useful when you want a cleaner operator surface, but
-they are not required to use Looptimum. For the high-level orientation, see
-`docs/packages.md`.
+Run a portable controller directly to keep a campaign in local files. The
+[preview service](service-api-preview.md) adds a self-run API and optional
+dashboard, authentication and coordination. See [installation routes](packages.md#installation-routes).
 
 ## Where is the algorithm behavior documented clearly?
 
-Use `docs/how-it-works.md` as the primary reference for:
-
-- backend behavior by template
-- exploration/exploitation policy
-- noisy-objective defaults
-- constraints posture and known pathologies
-- deterministic vs nondeterministic boundaries
+[How it works](how-it-works.md) describes acquisition policies, constraints,
+noise, and reproducibility for each backend.
 
 ## Can this run fully offline / air-gapped?
 
-Yes. The optimization templates and client harness template are designed to support fully local/offline execution.
-
-No hosted service is needed.
-
-See `SECURITY.MD` and `docs/security-data-handling.md`.
+The default proxy and local evaluator can run offline. For optional Ax,
+prepare the [CPU wheelhouse](ax-installation.md) for your target platform.
+See [data handling](security-data-handling.md) for the local artifact boundary.
 
 ## Which template should I start with?
 
@@ -188,15 +154,11 @@ For best results, record:
 
 ## What if an evaluation fails?
 
-Recommended approach:
-
 - return a canonical non-`ok` status (`failed`, `killed`, or `timeout`)
 - set all configured objective values to `null`
 - include `terminal_reason` (short string)
 - optionally include `penalty_objective` for non-`ok` statuses
 - keep `trial_id` and `params` unchanged
-
-This preserves traceability and allows the loop to continue.
 
 ## What if `ingest` rejects my result payload?
 
@@ -229,39 +191,19 @@ shows this pattern.
 
 ## Can I use this with a scheduler or cluster?
 
-Yes, typically by wrapping one-evaluation execution on the client side.
-
-Recommended path:
-
-- keep the optimization interface single-trial at first
-- have your client wrapper submit/monitor jobs
-- only ingest after a result is ready
-
-This reduces integration risk while preserving resumability.
-
-This same pattern is commonly used for long-running model training/evaluation
-jobs where each run can take hours or days.
+Submit and monitor one evaluation per suggestion in your scheduler, then
+ingest its completed result. The [starter kit](integration-starter-kit.md)
+includes queue, Airflow and Slurm examples.
 
 ## Does this store sensitive data?
 
-By default, the optimization loop only needs:
-
-- proposed parameters
-- scalar objective values
-- status values
-
-State files remain local unless you choose to share them.
-
-See:
-
-- `SECURITY.MD`
-- `docs/security-data-handling.md`
+Local files retain parameters, results, and any accepted metadata, including
+failure reasons and artifact paths. Inspect them before sharing. See
+[data handling](security-data-handling.md) and [security reporting](../SECURITY.MD).
 
 ## Is this a hosted product / SaaS?
 
-No. The repo is a local, file-backed workflow and template set.
-
-You can run it entirely in your own environment.
+You run the controller and optional preview service in your own environment.
 
 ## When should I not use this?
 

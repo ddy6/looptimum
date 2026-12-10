@@ -1,13 +1,7 @@
 # Tiny Quadratic Loop (End-to-End, <1 Minute)
 
-This example is a deliberately boring, universal integration demo:
-
-- deterministic "noisy quadratic" objective
-- file-backed `suggest -> evaluate -> ingest -> status` loop
-- no external dependencies beyond standard Python
-
-It is intended as a trust-building quick check that the full integration
-contract works end-to-end.
+Run a deterministic noisy-quadratic objective through a complete file-backed
+campaign using the Python standard library.
 
 ## Run
 

@@ -128,12 +128,9 @@ continued under the changed generation space.
 Remaining forbidden rules use bounded post-filtering. Rejected arms supply no
 objective measurements, so Ax can keep proposing a forbidden branch even when
 feasible points remain. In that case generation stops at the configured attempt
-limit and publishes no partial batch. The [original capability run](../benchmarks/ax_capabilities/readout.md)
-records this limit before eligible finite-choice pruning was implemented;
-extra campaign time alone did not resolve it. After that repair, the
-[separate full matrix](../benchmarks/ax_capabilities/repaired/readout.md) completed
-all 40 campaigns and 960 evaluations, including the originally blocked typed-space
-case. Remaining post-filtered rules still have the bounded-generation limit.
+limit and publishes no partial batch. See the [original capability run](../benchmarks/ax_capabilities/readout.md)
+and the [repaired 40-campaign matrix](../benchmarks/ax_capabilities/repaired/readout.md)
+for the measured effect of finite-choice pruning.
 
 ## Measured feasibility and Pareto acquisition
 
@@ -204,5 +201,4 @@ without changing tolerances or mutating private Ax attributes.
 
 See the [walkthroughs](../examples/ax_capabilities/README.md),
 [bounded evidence protocol](../benchmarks/ax_capabilities/README.md) and
-[verification matrix](ax-support-matrix.md). Local evidence does not substitute
-for the required four OS/Python CI lanes on the exact owner-committed revision.
+[verification matrix](ax-support-matrix.md). The release procedure requires all four OS/Python CI lanes on the final commit.

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conftest import run_cmd
+from ordinary_test_helpers import run_cmd
 
 
 def _rename_objective_schema_to_yaml(template_copy) -> None:

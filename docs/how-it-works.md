@@ -1,21 +1,11 @@
 # How It Works
 
-This page explains how suggestions are generated, when backend choices matter,
-and how to run Looptimum in a way that is predictable in real operations.
-
 ## Core Loop
 
-Looptimum is a file-backed suggest/evaluate/ingest workflow:
-
-1. `suggest` proposes one trial from bounded parameter space.
-   By default this is one trial; `--count N` / `batch_size` can allocate a
-   locked batch.
-2. Your evaluator runs that trial in your environment.
-3. `ingest` records the outcome (`ok` or non-`ok`) and updates state.
-4. Repeat until budget or stop policy is reached.
-
-State and decision logs are local files, so runs resume across interruptions
-without a hosted control plane.
+1. `suggest` allocates a trial or a locked batch (`--count N` or `batch_size`).
+2. Your evaluator runs each trial and returns its result.
+3. `ingest` records the outcome and updates local state for the next suggestion
+   or restart. Repeat until the budget or stopping criteria are reached.
 
 ## Backend and Acquisition by Template
 

@@ -253,7 +253,20 @@ def test_profile_matches_root_extra_and_portable_tools_are_self_contained(tmp_pa
         assert (destination / "ax_install.py").read_bytes() == (
             ROOT / "templates/_shared/ax_install.py"
         ).read_bytes()
-        assert "../_shared" not in (destination / "requirements-ax.txt").read_text()
+        for requirements, constraints in (
+            (ROOT / "templates" / variant / "requirements-ax.txt", profile),
+            (destination / "requirements-ax.txt", destination / "ax-constraints.txt"),
+        ):
+            lines = [
+                value
+                for line in requirements.read_text().splitlines()
+                if (value := line.partition("#")[0].strip())
+            ]
+            includes = [line.split(maxsplit=1)[1] for line in lines if line.startswith("-c ")]
+            assert [(requirements.parent / name).resolve() for name in includes] == [constraints]
+            assert [line for line in lines if not line.startswith("-c ")] == [
+                f"ax-platform=={pins['ax-platform']}"
+            ]
         subprocess.run(
             [sys.executable, "-S", "ax_install.py", "--help"],
             cwd=destination,

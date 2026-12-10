@@ -6,7 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
-LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+from check_internal_links import LINK_PATTERN, _normalize_target
+
 INLINE_CODE_PATTERN = re.compile(r"`([^`\n]+)`")
 FENCE_START_PATTERN = re.compile(r"^\s*```\s*([A-Za-z0-9_+-]*)\s*$")
 
@@ -47,15 +48,6 @@ def _iter_bash_blocks(markdown: str) -> list[str]:
             current.append(line)
 
     return blocks
-
-
-def _normalize_target(raw: str) -> str:
-    target = raw.strip()
-    if target.startswith("<") and target.endswith(">"):
-        target = target[1:-1].strip()
-    if not target:
-        return ""
-    return target.split(maxsplit=1)[0]
 
 
 def _looks_like_repo_path(token: str) -> bool:
@@ -137,7 +129,8 @@ def main() -> int:
     errors: list[str] = []
 
     refs = _collect_doc_paths(text)
-    for block in _iter_bash_blocks(text):
+    bash_blocks = _iter_bash_blocks(text)
+    for block in bash_blocks:
         for part in _candidate_parts(block):
             if _looks_like_repo_path(part):
                 refs.add(part)
@@ -146,7 +139,6 @@ def main() -> int:
         if not ref_path.exists():
             errors.append(f"missing referenced path: {ref}")
 
-    bash_blocks = _iter_bash_blocks(text)
     errors.extend(_validate_bash_blocks(bash_blocks))
 
     if errors:

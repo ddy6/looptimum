@@ -193,6 +193,15 @@ class PublicCampaignAssetTests(unittest.TestCase):
                 SITE_PROOF / "gpt_baseline_vs_selected.svg",
             ),
         ]
+        mesh = PACKAGE_ROOT.parent / "snappyhexmesh_campaign" / "validation" / "plots"
+        for name in (
+            "aggregate_pressure_drift.svg",
+            "campaign_objective_progression.svg",
+            "fine_vs_coarse_cell_count.svg",
+            "fine_vs_coarse_solver_runtime.svg",
+            "outlet_flow_relative_drift.svg",
+        ):
+            pairs.append((mesh / name, SITE_PROOF / name))
         for source, mirror in pairs:
             self.assertEqual(source.read_bytes(), mirror.read_bytes())
 

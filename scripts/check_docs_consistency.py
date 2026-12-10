@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import tomllib
 from pathlib import Path
 
 from check_internal_links import (
@@ -25,6 +24,8 @@ REQUIRED_LINKS: dict[str, tuple[str, ...]] = {
         "docs/stability-guarantees.md",
     ),
     "docs/README.md": ("docs/index.md",),
+    "CONTRIBUTING.md": ("pyproject.toml", "docs/type-safety.md"),
+    "docs/type-safety.md": ("pyproject.toml",),
     "docs/index.md": (
         "quickstart/README.md",
         "docs/integration-guide.md",
@@ -82,11 +83,9 @@ REQUIRED_FILES = tuple(
         }
     )
 )
-SUPPORT_FILES = (
-    "pyproject.toml",
-    "site/src/data/site.ts",
-    "templates/_shared/schemas/search_space.schema.json",
-)
+SITE_CONFIG = "site/src/data/site.ts"
+SEARCH_SCHEMA = "templates/_shared/schemas/search_space.schema.json"
+SUPPORT_FILES = (SITE_CONFIG, SEARCH_SCHEMA)
 TYPE_SUMMARIES = ("quickstart/README.md", "intake.md", "docs/search-space.md")
 BACKENDS = {
     "bo_client_demo": set(),
@@ -123,7 +122,7 @@ def check(root: Path) -> list[str]:
             if (root / destination).resolve() not in linked:
                 errors.append(f"{name}: missing canonical link to {destination}")
 
-    schema = json.loads(texts[SUPPORT_FILES[2]])
+    schema = json.loads(texts[SEARCH_SCHEMA])
     types = schema["properties"]["parameters"]["items"]["properties"]["type"]["enum"]
     for name in TYPE_SUMMARIES:
         text = texts[name]
@@ -169,7 +168,7 @@ def check(root: Path) -> list[str]:
             ):
                 errors.append(f"{name}: preview flags are active service-registry gates")
 
-    contact = re.search(r'contactEmail:\s*"([^\"]+)"', texts["site/src/data/site.ts"])
+    contact = re.search(r'contactEmail:\s*"([^\"]+)"', texts[SITE_CONFIG])
     if contact is None:
         errors.append("site/src/data/site.ts: missing contactEmail")
     else:
@@ -177,12 +176,6 @@ def check(root: Path) -> list[str]:
             addresses = set(re.findall(r"contact@looptimum\.[a-z]+", texts[name]))
             if addresses != {contact.group(1)}:
                 errors.append(f"{name}: active contact email differs from siteConfig.contactEmail")
-
-    config = tomllib.loads(texts["pyproject.toml"])
-    for name in ("docs/type-safety.md", "CONTRIBUTING.md"):
-        for pattern in config["tool"]["mypy"]["files"]:
-            if f"`{pattern}`" not in texts[name]:
-                errors.append(f"{name}: missing configured mypy scope {pattern}")
 
     # Version values are checked by check_release.py; links/anchors by check_internal_links.py.
     for badge in ("actions/workflows/ci.yml/badge.svg", "img.shields.io/github/v/release/"):

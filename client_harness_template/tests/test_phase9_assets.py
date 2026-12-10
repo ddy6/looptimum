@@ -15,6 +15,40 @@ CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 TOP_LEVEL_README = REPO_ROOT / "README.md"
 
 
+def test_tracked_check_scans_public_markdown_and_rejects_local_harness_paths(tmp_path: Path):
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    command = [
+        sys.executable,
+        str(REPO_ROOT / "scripts/check_internal_links.py"),
+        "--root",
+        str(tmp_path),
+        "--tracked",
+    ]
+    git("init", "-q")
+    shutil.copyfile(REPO_ROOT / ".gitignore", tmp_path / ".gitignore")
+    public = tmp_path / "client_harness_template" / "SAMPLE.MD"
+    public.parent.mkdir()
+    public.write_text("[missing](missing.md)\n[broken](#absent)")
+    git("add", ".gitignore", "client_harness_template")
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "missing target" in result.stdout and "missing anchor" in result.stdout
+    public.write_text('# Sample\n[angle](<#sample>)\n[titled](#sample "Title")\n[empty](<>)')
+    git("add", "client_harness_template")
+    for name in (".harness", ".harness-scratch", "nested/.harness", "nested/.harness-scratch"):
+        local = tmp_path / name / "local file\nname.md"
+        local.parent.mkdir(parents=True)
+        local.write_text("[ignored](missing.md)")
+        git("check-ignore", "--", str(local))
+        subprocess.run(command, check=True)
+        git("add", "-f", "--", str(local))
+        result = subprocess.run(command, capture_output=True, text=True)
+        assert result.returncode == 1 and "Local Harness path is tracked" in result.stderr
+        git("rm", "--cached", "--", str(local))
+
+
 def test_phase9_core_assets_exist() -> None:
     assert DOCS_QUICK_REFERENCE.exists(), f"missing quick reference: {DOCS_QUICK_REFERENCE}"
     assert ETL_QUICKSTART.exists(), f"missing ETL quickstart: {ETL_QUICKSTART}"
@@ -35,8 +69,7 @@ def test_readme_includes_primary_routes_and_badges() -> None:
 def test_ci_workflow_runs_public_docs_consistency_checks() -> None:
     text = CI_WORKFLOW.read_text(encoding="utf-8")
     assert "Validate internal markdown links" in text
-    assert "python scripts/check_internal_links.py --paths README.md CONTRIBUTING.md" in text
-    assert "reports site/README.md" in text
+    assert "python scripts/check_internal_links.py --tracked" in text
     assert "Validate public docs consistency" in text
     assert "python scripts/check_docs_consistency.py" in text
 
@@ -99,7 +132,7 @@ def docs_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             "active service-registry",
         ),
         ("PILOT.md", "contact@looptimum.io", "contact@looptimum.com", "contact email"),
-        ("docs/type-safety.md", "- `scripts/check_release.py`", "", "mypy scope"),
+        ("docs/type-safety.md", "(../pyproject.toml)", "(missing.toml)", "canonical link"),
     ],
 )
 def test_docs_guard_rejects_capability_drift(

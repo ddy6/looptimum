@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 from pathlib import Path
 from typing import Iterable
 from urllib.parse import unquote, urlparse
@@ -54,7 +56,7 @@ def _normalize_target(raw_target: str) -> str:
     return target.split(maxsplit=1)[0]
 
 
-def _iter_markdown_files(repo_root: Path, roots: Iterable[Path]) -> list[Path]:
+def _iter_markdown_files(roots: Iterable[Path]) -> list[Path]:
     md_paths: list[Path] = []
     for root in roots:
         if root.is_file() and root.suffix.lower() == ".md":
@@ -64,6 +66,18 @@ def _iter_markdown_files(repo_root: Path, roots: Iterable[Path]) -> list[Path]:
             md_paths.extend(sorted(root.rglob("*.md")))
     # Keep deterministic order and deduplicate.
     return sorted(set(path.resolve() for path in md_paths if path.exists()))
+
+
+def _tracked_markdown_files(root: Path) -> list[Path]:
+    paths = subprocess.check_output(["git", "ls-files", "--cached", "-z"], cwd=root)
+    markdown = []
+    for entry in paths.split(b"\0"):
+        path = Path(os.fsdecode(entry))
+        if {".harness", ".harness-scratch"}.intersection(path.parts):
+            raise ValueError(f"Local Harness path is tracked: {path!s}")
+        if path.suffix.lower() == ".md":
+            markdown.append(root / path)
+    return markdown
 
 
 def _is_external_target(target: str) -> bool:
@@ -87,7 +101,13 @@ def main() -> int:
         default=".",
         help="Repository root containing markdown docs (default: current directory).",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--tracked",
+        action="store_true",
+        help="Check that the Git index excludes local Harness files and scan all tracked Markdown.",
+    )
+    selection.add_argument(
         "--paths",
         nargs="*",
         default=[
@@ -104,8 +124,13 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(args.root).resolve()
-    scan_roots = [(repo_root / rel).resolve() for rel in args.paths]
-    markdown_files = _iter_markdown_files(repo_root, scan_roots)
+    if args.tracked:
+        try:
+            markdown_files = _tracked_markdown_files(repo_root)
+        except (ValueError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"{error}\n")
+    else:
+        markdown_files = _iter_markdown_files(repo_root / rel for rel in args.paths)
 
     anchors_cache: dict[Path, set[str]] = {}
     errors: list[str] = []

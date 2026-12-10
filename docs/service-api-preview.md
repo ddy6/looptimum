@@ -116,17 +116,9 @@ When enabled:
 - `GET /health` remains unauthenticated for local probes
 - all other service routes require an authenticated principal
 - campaign roots must opt in with `feature_flags.enable_auth_preview = true`
-- roles apply at the route layer:
-  - `viewer`: read-only API, dashboard, and export endpoints
-  - `operator`: `viewer` permissions plus `suggest` and `ingest`
-  - `admin`: `operator` permissions plus campaign registration, `reset`, and
-    `restore`
+- [Route permissions](./auth-preview.md#role-matrix) determine which actions a principal can take.
 - the service writes a preview auth audit log under `service_state/`,
   separate from campaign runtime event logs
-
-Reference doc:
-
-- [`auth-preview.md`](./auth-preview.md)
 
 ## Coordination Preview
 

@@ -4,8 +4,7 @@ This repository publishes releases from reviewed commits and GitHub tags.
 Changing package metadata or writing release notes does not publish a release.
 The Core engineering lead may commit and push verified engineering slices.
 Creating a release tag or publishing a release requires separate operator
-authorization and completion of the required checks. There is no PyPI publication or website server
-step in this procedure.
+authorization and completion of the required checks. This procedure publishes to GitHub.
 
 Published tags and releases are immutable. Both `v1.0.0` and `v1.1.0` are already
 published; preserve their identities and prepare a new version for later changes.
@@ -42,13 +41,14 @@ Run the following on the final source tree using a lean dev environment:
 ```bash
 python -m ruff format --check .
 python -m ruff check .
-python -m mypy
+python -I scripts/check_release.py --check-lean
+python -I -m mypy
 python scripts/check_release.py --expected-version X.Y.Z
-python scripts/check_internal_links.py --paths README.md docs quickstart client_harness_template
+python scripts/check_internal_links.py --tracked
 python scripts/check_docs_consistency.py
 python scripts/check_ci_playbook_sync.py
 python scripts/check_benchmark_sanity.py
-python -m pytest -q templates client_harness_template/tests service/tests
+python -m pytest -q templates client_harness_template/tests service/tests examples/snappyhexmesh_campaign/tests
 python -m unittest discover -s docs/examples/gpt_training_campaign/tests -p 'test*.py' -v
 python scripts/release_smoke.py
 ```
@@ -69,9 +69,7 @@ Passing an earlier implementation commit is insufficient for the release.
 
 The 200-campaign reference need not be regenerated for version/doc changes.
 Regenerate separate evidence if numerical policy changes; never overwrite
-the earlier reference to conceal a failure. Follow `AGENTS.md` when a process
-remains active: report its session/log and polling interval, then wait for the
-owner's command. Do not monitor it continuously.
+the earlier reference.
 
 ## Commit, push and verify
 
@@ -113,6 +111,4 @@ gh release create vX.Y.Z --verify-tag --title "Looptimum vX.Y.Z" \
   --notes-file docs/releases/vX.Y.Z.md
 ```
 
-Tag push and GitHub Release creation are publication actions. This guide
-prepares them; it does not authorize an agent to replace the owner's commit/
-push workflow or report publication before those actions succeed.
+Tag push and GitHub Release creation each require operator authorization.

@@ -111,13 +111,6 @@ def _require_int(params: dict[str, Any], key: str) -> int:
     return int(value)
 
 
-def _require_float(params: dict[str, Any], key: str) -> float:
-    value = params.get(key)
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"parameter {key} must be numeric")
-    return float(value)
-
-
 def _build_trial_dir(run_root: Path) -> Path:
     run_root.mkdir(parents=True, exist_ok=True)
     timestamp = time.strftime("%Y%m%d_%H%M%S")

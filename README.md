@@ -19,26 +19,14 @@ Follow the **[portable quickstart](quickstart/README.md)** to create a fresh
 ordinary controller, evaluate its actual suggestion and ingest the result.
 Python 3.11+ is required; the default proxy path needs no numerical packages.
 
-For direct controller use, generate the complete portable bundle from the source
-templates. The `looptimum` wheel packages the preview service and optional
-dependency extras. See
-[installation routes](docs/packages.md#installation-routes) before choosing a setup.
-
-The loop is small:
-
-1. **Suggest:** select a trial from your parameter space and previous observations.
-2. **Evaluate:** run your own workload with those settings.
-3. **Ingest:** record its score or failure, then inspect or continue the campaign.
-
-Keep each campaign outside the reusable source templates. The quickstart
-creates its own runtime, schemas, configuration and state directory.
+The source checkout supplies the controller templates and CLI. The wheel
+packages the preview service and offers optional dependencies. See the
+[installation routes](docs/packages.md#installation-routes).
 
 ## Connect your workload
 
-You define parameter bounds, an objective and the evaluator boundary.
-Your evaluator runs the workload, and you define the acceptance policy. The
-controller allocates trial IDs, validates matching results and maintains local
-observations and decision traces.
+Define your parameter bounds, objective and acceptance criteria. The controller
+matches results to trial IDs and saves observations and decision traces.
 
 For a local command-line evaluator that reports a numeric score in JSON,
 [Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#run-the-solver-example)
@@ -68,10 +56,6 @@ Numerical backends add dependencies and have distinct capability and recovery
 boundaries. Demo is proxy-only. See the [template map](templates/README.md),
 [optimizer behavior](docs/how-it-works.md), [Ax support matrix](docs/ax-support-matrix.md)
 and [Ax CPU installation guide](docs/ax-installation.md).
-
-Backend selection does not establish an improvement for a particular workload.
-Choose a bounded objective, fixed comparison budget and baseline before making
-performance claims.
 
 ## Inspect the evidence
 
