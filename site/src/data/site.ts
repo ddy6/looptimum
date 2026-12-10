@@ -79,7 +79,7 @@ export const workflowSteps = [
   {
     title: "Suggest",
     body:
-      "Looptimum selects the next candidate from your parameter bounds, using the results collected so far.",
+      "Looptimum proposes a candidate within your parameter bounds using earlier scores, or your study adapter supplies the next setting in a planned comparison.",
   },
   {
     title: "Evaluate",
@@ -124,6 +124,37 @@ export const useCases: UseCase[] = [
       "Improve throughput, quality, or cost in lab workflows, ETL pipelines, and production processes while respecting operating limits.",
   },
 ];
+
+export const researchExamples = {
+  title: "Examples from computer vision research",
+  href: "/use-cases/#computer-vision-research",
+  methodsHref: "/evidence/#computer-vision-research",
+  intro:
+    "A computer vision team used the portable Looptimum core to test changes to an image classifier. In one study the core proposed the next setting from earlier scores. In two others the researchers specified the comparisons in advance and used the core to allocate trials and record results. The evaluator trained and scored the models. The team set the criteria for adopting a change.",
+  cards: [
+    {
+      title: "Tuning image preprocessing",
+      body:
+        "Could a different color threshold give the classifier a more useful feature map? Looptimum proposed thresholds using earlier scores. None of the guided settings met the team’s accuracy requirement, so it kept the original preprocessing.",
+      detail:
+        "Color thresholds change the feature map that reaches the classifier. The evaluator trained and scored the downstream classifier on held-out groups for each setting. The core sampled an initial set of thresholds at random, then used a radial basis function surrogate and expected improvement to propose settings from earlier scores. The search finished within its trial budget. None of the guided settings passed the study’s accuracy requirement, so the team kept the baseline.",
+    },
+    {
+      title: "Testing crop geometry",
+      body:
+        "The team compared how much surrounding context to leave in each image crop. One crop looked better on average, but its advantage reversed with the training seed. The team kept the reference crop and skipped the reserved confirmation runs.",
+      detail:
+        "The team tested crop widths and padding values on matched data splits and training seeds. The study adapter supplied the fixed settings and reused completed reference evaluations. The core allocated the new trials and recorded the evaluator’s results. One candidate improved average F1 for the class of interest, but scored below the reference on one seed and above it on another. The team required F1 to improve on both seeds before committing to confirmation runs. It kept the reference crop and left the confirmation budget unused.",
+    },
+    {
+      title: "Comparing model capacity and training data",
+      body:
+        "The team compared two training sets, then varied the size of the component that combines image features. A smaller component led on average accuracy but scored worse on a class of interest. The team kept its existing model.",
+      detail:
+        "The team first compared the reference model across two training sets. It then held the expanded set fixed and tested the capacity of a component that combines features. The study adapter defined the comparison groups and selected settings to confirm, while the portable core allocated the specified trials and recorded the evaluator’s scores. A lower-capacity mixer led on average accuracy, but the uncertainty interval for its gain included zero and a class-specific measure worsened. The team kept the existing model.",
+    },
+  ],
+};
 
 export interface CaseStudyMetric {
   value: string;

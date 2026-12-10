@@ -2,12 +2,12 @@
 import ActionPanel from "../components/ActionPanel.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
-import { repoLinks, useCases } from "../data/site";
+import { repoLinks, researchExamples, useCases } from "../data/site";
 ---
 
 <BaseLayout
   title="Applications | Looptimum"
-  description="Parameter optimization for simulations, infrastructure, model training, and operational processes, with practical criteria for project fit."
+  description="Applications in simulation, infrastructure, model training, and operations, with three computer vision examples from one image-classifier project."
   currentPath="/use-cases/"
 >
   <PageHero
@@ -28,6 +28,28 @@ import { repoLinks, useCases } from "../data/site";
           )}
         </article>
       ))}
+    </section>
+
+    <section
+      class="stack-md"
+      id="computer-vision-research"
+      aria-labelledby="computer-vision-research-heading"
+    >
+      <div class="section-head">
+        <h2 id="computer-vision-research-heading">{researchExamples.title}</h2>
+        <p>{researchExamples.intro}</p>
+      </div>
+      <div class="use-case-grid decision-grid">
+        {researchExamples.cards.map((item) => (
+          <article class="use-case-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </article>
+        ))}
+      </div>
+      <a class="inline-link" href={researchExamples.methodsHref}>
+        Read the methods and decisions <span aria-hidden="true">→</span>
+      </a>
     </section>
 
     <section class="two-column">

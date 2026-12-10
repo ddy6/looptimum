@@ -3,6 +3,7 @@ import ActionPanel from "../components/ActionPanel.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
   caseStudies,
+  researchExamples,
   repoLinks,
   useCases,
   workflowSteps,
@@ -21,13 +22,13 @@ import {
         <p class="dek">
           Looptimum helps teams select parameters for simulations, model
           training, and experiments where each evaluation requires substantial
-          time or resources. The software uses previous results to guide the
-          search, with evaluations and records kept in your own environment.
+          time or resources. Use previous results to guide a search or run a
+          planned comparison. Evaluations and records stay in your own environment.
           If you already run your evaluator from the command line, connect it
           with <a class="inline-link" href={repoLinks.bridge}>Looptimum Bridge</a>.
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" href="/evidence/">Read the case studies</a>
+          <a class="button button-primary" href="/evidence/">Explore the case studies and examples</a>
         </div>
       </div>
     </div>
@@ -40,8 +41,8 @@ import {
           <h2>Optimization workflow</h2>
           <p>
             Define the adjustable parameters, operating limits, and objective.
-            Looptimum proposes a configuration for your existing workflow to
-            evaluate, then incorporates the result into the search.
+            Your evaluator runs each configuration. Looptimum keeps the trial
+            history so you can compare results against your acceptance criteria.
           </p>
         </div>
         <ol class="workflow-list">
@@ -87,6 +88,11 @@ import {
           Suitable projects have measurable outcomes, defined parameter
           ranges, and evaluations that consume significant compute, equipment,
           or staff time.
+        </p>
+        <p>
+          In <a class="inline-link" href={researchExamples.href}>three computer vision studies</a>,
+          one team tested preprocessing thresholds, image crops, and model capacity
+          before deciding whether to change its classifier.
         </p>
       </div>
       <div class="use-case-grid">

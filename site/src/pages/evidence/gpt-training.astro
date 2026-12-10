@@ -4,7 +4,7 @@ import MetricCard from "../../components/MetricCard.astro";
 import PageHero from "../../components/PageHero.astro";
 import PlotCard from "../../components/PlotCard.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { caseStudies, repoLinks } from "../../data/site";
+import { caseStudies, repoLinks, researchExamples } from "../../data/site";
 
 const campaign = caseStudies.find((item) => item.slug === "gpt-training");
 if (!campaign) {
@@ -89,6 +89,7 @@ if (!campaign) {
         <li>Transfer to another workflow, broader model quality, and production readiness were not assessed.</li>
         <li>About 25% fewer parameters does not imply a matching reduction in runtime or cost.</li>
       </ul>
+      <a class="inline-link" href={researchExamples.methodsHref}>See how a vision team checked a result across training seeds <span aria-hidden="true">→</span></a>
     </section>
 
     <ActionPanel

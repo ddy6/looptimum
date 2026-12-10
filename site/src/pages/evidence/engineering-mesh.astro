@@ -4,7 +4,7 @@ import MetricCard from "../../components/MetricCard.astro";
 import PageHero from "../../components/PageHero.astro";
 import PlotCard from "../../components/PlotCard.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { caseStudies, heroMetrics, repoLinks, validationChecks } from "../../data/site";
+import { caseStudies, heroMetrics, repoLinks, researchExamples, validationChecks } from "../../data/site";
 
 const campaign = caseStudies.find((item) => item.slug === "engineering-mesh");
 if (!campaign) {
@@ -86,6 +86,7 @@ if (!campaign) {
         {campaign.limitations.map((limitation) => <li>{limitation}</li>)}
         <li>Other geometries, solver settings, or acceptance thresholds need their own validation.</li>
       </ul>
+      <a class="inline-link" href={researchExamples.methodsHref}>How a vision team set acceptance criteria for its classifier <span aria-hidden="true">→</span></a>
     </section>
 
     <ActionPanel

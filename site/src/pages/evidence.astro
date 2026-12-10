@@ -2,17 +2,17 @@
 import ActionPanel from "../components/ActionPanel.astro";
 import PageHero from "../components/PageHero.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { caseStudies } from "../data/site";
+import { caseStudies, researchExamples } from "../data/site";
 ---
 
 <BaseLayout
   title="Evidence | Looptimum"
-  description="Engineering and GPT training case studies with recorded results, validation checks, and the limits of each campaign."
+  description="Simulation-mesh and GPT training case studies, plus three examples of guided search and planned comparisons in computer vision research."
   currentPath="/evidence/"
 >
   <PageHero
-    title="Case studies"
-    dek="These campaigns document Looptimum's use in simulation-mesh optimization and model training. Each includes the search method, measured outcomes, and limits of the available evidence."
+    title="Case studies and research examples"
+    dek="Explore the search records and validation checks behind a smaller simulation mesh and a GPT training run. Three examples from computer vision show how a research team decided when to keep its baseline."
     spacedBelow={true}
   />
 
@@ -40,6 +40,26 @@ import { caseStudies } from "../data/site";
               <p class="case-study-note">{caseStudy.limitations[0]}</p>
               <a class="inline-link" href={caseStudy.href}>Read the case study <span aria-hidden="true">→</span></a>
             </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="stack-md" aria-labelledby="computer-vision-research">
+      <div class="section-head">
+        <h2 id="computer-vision-research">{researchExamples.title}</h2>
+        <p>
+          One team tested changes to an image classifier with the portable
+          Looptimum core. Its evaluator trained and scored the models. The team
+          used held-out accuracy, repeatability across seeds, and performance on
+          a class of interest to decide which changes to keep.
+        </p>
+      </div>
+      <div class="criteria-grid decision-grid">
+        {researchExamples.cards.map((example) => (
+          <article class="criteria-card">
+            <h3>{example.title}</h3>
+            <p>{example.detail}</p>
           </article>
         ))}
       </div>
