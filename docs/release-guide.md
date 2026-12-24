@@ -49,7 +49,7 @@ python scripts/check_docs_consistency.py
 python scripts/check_ci_playbook_sync.py
 python scripts/check_benchmark_sanity.py
 python -m pytest -q templates client_harness_template/tests service/tests examples/snappyhexmesh_campaign/tests
-python -m unittest discover -s docs/examples/gpt_training_campaign/tests -p 'test*.py' -v
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s docs/examples/gpt_training_campaign/tests -p 'test*.py' -v
 python scripts/release_smoke.py
 ```
 
@@ -85,8 +85,8 @@ gh run list --workflow ci.yml --branch main --limit 5 \
 
 Choose the CI run whose `headSha` exactly matches `git rev-parse HEAD`. It must
 be completed with conclusion `success`, including all four Ax lanes and the
-quality, lean unit, Mypy, release-smoke and Node 24 site-validation jobs. Inspect
-its jobs and download its evidence before tagging. Do not treat a running/skipped lane as proof of
+quality, lean unit, Mypy and release-smoke jobs. Inspect its jobs and download
+its evidence before tagging. Do not treat a running/skipped lane as proof of
 support. The final changelog date should match the intended publication date.
 
 ## Publish the tag

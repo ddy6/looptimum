@@ -17,11 +17,9 @@ also run the measurement, typed-space and outcome capability suites with
 The full [40-campaign bounded matrix](../benchmarks/ax_capabilities/README.md)
 is separate from CI and retains every attempted slot and failed case.
 
-The static-site CI lane uses Node.js 24 and `site/package-lock.json`. From
-`site/`, run `npm ci`, `npm test` and `npm run build`. Data validation reads the
-actual typed case-study records; build completion also checks generated routes,
-proof assets, figure context and CTA destinations. These checks complement the
-GPT evidence suite and do not verify live deployment or assistive technology.
+The Python unit jobs also validate the [public GPT campaign](examples/gpt_training_campaign/README.md).
+They check the reported values and regenerate the figures from the normalized
+data in a temporary directory.
 
 ## Scope
 

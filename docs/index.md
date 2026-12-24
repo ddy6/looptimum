@@ -51,5 +51,5 @@ examples demonstrate wiring; they do not establish performance on your workload.
 - [Contributing](../CONTRIBUTING.md) and [type safety](./type-safety.md).
 - [Release procedure](./release-guide.md) and [v1.1.0 release notes](./releases/v1.1.0.md).
 - [Feedback loop](./feedback-loop.md).
-- [Site maintenance](../site/README.md): email intake and Git-based publishing.
+- [Looptimum website](https://looptimum.io/) and [pilot contact](https://looptimum.io/pilot/#contact).
 - [Pilot overview](../PILOT.md), [intake](../intake.md), and [working with Looptimum](./packages.md).

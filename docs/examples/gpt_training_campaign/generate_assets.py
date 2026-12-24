@@ -10,8 +10,6 @@ from decimal import Decimal
 from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
-REPO_ROOT = PACKAGE_ROOT.parents[2]
-DEFAULT_SITE_PROOF = REPO_ROOT / "site" / "public" / "proof"
 
 PROGRESSION_FIELDS = [
     "evaluation",
@@ -295,7 +293,7 @@ def _comparison_svg(rows: list[dict[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def generate(output_dir: Path, site_proof_dir: Path | None) -> None:
+def generate(output_dir: Path, site_proof_dir: Path | None = None) -> None:
     progression, comparison, _ = _load_inputs()
     assets = {
         "campaign_objective_progression.svg": _progression_svg(progression),
@@ -306,12 +304,7 @@ def generate(output_dir: Path, site_proof_dir: Path | None) -> None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(content, encoding="utf-8")
         if site_proof_dir is not None:
-            mirrored_name = (
-                "gpt_campaign_objective_progression.svg"
-                if filename == "campaign_objective_progression.svg"
-                else "gpt_baseline_vs_selected.svg"
-            )
-            mirror_path = site_proof_dir / mirrored_name
+            mirror_path = site_proof_dir / f"gpt_{filename}"
             mirror_path.parent.mkdir(parents=True, exist_ok=True)
             mirror_path.write_text(content, encoding="utf-8")
 
@@ -319,8 +312,12 @@ def generate(output_dir: Path, site_proof_dir: Path | None) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=PACKAGE_ROOT)
-    parser.add_argument("--site-proof-dir", type=Path, default=DEFAULT_SITE_PROOF)
-    parser.add_argument("--skip-site-mirror", action="store_true")
+    parser.add_argument(
+        "--site-proof-dir", type=Path, help="Also export copies with a gpt_ filename prefix."
+    )
+    parser.add_argument(
+        "--skip-site-mirror", action="store_true", help="Override --site-proof-dir."
+    )
     args = parser.parse_args()
     generate(args.output_dir, None if args.skip_site_mirror else args.site_proof_dir)
     return 0

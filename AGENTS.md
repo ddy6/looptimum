@@ -34,6 +34,8 @@ sleeps. Active waiting is limited to approximately three minutes.
 
 ## Website workflow
 
-- The website publishes from GitHub. Do not launch a local worker/preview
+- The [website](https://looptimum.io/) builds and publishes from a separate
+  repository. Maintain the public case-study data and figures under
+  [docs/examples](docs/examples/README.md). Do not launch a local worker/preview
   server or publish through Cloudflare for this work. Static builds and
   source/artifact checks are allowed.

@@ -69,7 +69,6 @@ REQUIRED_FILES = tuple(
             "CONTRIBUTING.md",
             "intake.md",
             "PILOT.md",
-            "site/README.md",
             "docs/quick-reference.md",
             "docs/operational-semantics.md",
             "docs/migration-v1.md",
@@ -83,9 +82,9 @@ REQUIRED_FILES = tuple(
         }
     )
 )
-SITE_CONFIG = "site/src/data/site.ts"
+CONTACT_EMAIL = "contact@looptimum.io"
 SEARCH_SCHEMA = "templates/_shared/schemas/search_space.schema.json"
-SUPPORT_FILES = (SITE_CONFIG, SEARCH_SCHEMA)
+SUPPORT_FILES = (SEARCH_SCHEMA,)
 TYPE_SUMMARIES = ("quickstart/README.md", "intake.md", "docs/search-space.md")
 BACKENDS = {
     "bo_client_demo": set(),
@@ -168,14 +167,10 @@ def check(root: Path) -> list[str]:
             ):
                 errors.append(f"{name}: preview flags are active service-registry gates")
 
-    contact = re.search(r'contactEmail:\s*"([^\"]+)"', texts[SITE_CONFIG])
-    if contact is None:
-        errors.append("site/src/data/site.ts: missing contactEmail")
-    else:
-        for name in ("README.md", "PILOT.md", "docs/packages.md", "site/README.md"):
-            addresses = set(re.findall(r"contact@looptimum\.[a-z]+", texts[name]))
-            if addresses != {contact.group(1)}:
-                errors.append(f"{name}: active contact email differs from siteConfig.contactEmail")
+    for name in ("README.md", "PILOT.md", "docs/packages.md"):
+        addresses = set(re.findall(r"contact@looptimum\.[a-z]+", texts[name]))
+        if addresses != {CONTACT_EMAIL}:
+            errors.append(f"{name}: expected contact email {CONTACT_EMAIL}")
 
     # Version values are checked by check_release.py; links/anchors by check_internal_links.py.
     for badge in ("actions/workflows/ci.yml/badge.svg", "img.shields.io/github/v/release/"):

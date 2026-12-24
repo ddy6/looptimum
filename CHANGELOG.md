@@ -8,6 +8,14 @@ Earlier entries retain their historical `0.x` compatibility policy.
 
 ## [Unreleased]
 
+### Changed
+
+- The [Looptimum website](https://looptimum.io/) and its build checks moved to
+  a separate repository. The public case studies and source figures remain in
+  [the examples](docs/examples/README.md).
+- The GPT figure generator now writes website copies only when given
+  `--site-proof-dir PATH`.
+
 ## [1.1.0] - 2026-11-05
 
 ### Added

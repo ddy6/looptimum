@@ -22,8 +22,8 @@ python3 scripts/release_smoke.py
 
 Mypy reads its [scope and settings](pyproject.toml) from the repository root.
 See [type safety](docs/type-safety.md) for the lean environment and typing policy.
-The [CI workflow](.github/workflows/ci.yml) lists the docs, numerical, site and
-packaging checks. CI runs lean unit tests on Python 3.11 and 3.12.
+The [CI workflow](.github/workflows/ci.yml) lists the documentation, numerical,
+case-study and packaging checks. CI runs lean unit tests on Python 3.11 and 3.12.
 
 For AWS adapter development, install `.[aws]` in a separate environment to
 exercise the boto3 tests with mocked clients. To test the ordinary optional GP

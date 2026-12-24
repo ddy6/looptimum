@@ -98,5 +98,8 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover \
   -p 'test*.py' -v
 ```
 
-The generator uses only the Python standard library and emits deterministic
-SVG bytes.
+The generator uses only the Python standard library. By default it writes the
+two SVGs into this directory. Use `--output-dir PATH` to choose another
+destination. To also export website copies with the `gpt_` prefix, pass
+`--site-proof-dir PATH`. The existing `--skip-site-mirror` flag suppresses
+that export.
