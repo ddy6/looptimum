@@ -29,7 +29,7 @@ Define your parameter bounds, objective and acceptance criteria. The controller
 matches results to trial IDs and saves observations and decision traces.
 
 For a local command-line evaluator that reports a numeric score in JSON,
-[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#run-the-solver-example)
+[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#install-bridge-and-check-a-saved-result)
 runs bounded trials with its bundled proxy controller. It passes trial
 parameters to your evaluator and reads the existing score from its JSON output.
 

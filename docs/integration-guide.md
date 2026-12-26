@@ -42,7 +42,7 @@ locking, duplicate ingest and lifecycle behavior.
 ## Connect an evaluator
 
 If your local command-line evaluator reports a numeric score in JSON, follow the
-[Looptimum Bridge quickstart](https://github.com/ddy6/looptimum_bridge#run-the-solver-example).
+[Looptimum Bridge quickstart](https://github.com/ddy6/looptimum_bridge#install-bridge-and-check-a-saved-result).
 Use a TOML manifest to specify the command and parameter bounds and select
 the score from the JSON output. Bridge invokes the evaluator and records the
 result with its bundled proxy controller.

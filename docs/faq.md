@@ -180,7 +180,7 @@ Fix the payload and re-run `ingest`. Do not mutate the original suggested params
 ## Can I use this with a CLI tool instead of Python code?
 
 Yes. If your local command reports a numeric score in JSON, use
-[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#run-the-solver-example)
+[Looptimum Bridge](https://github.com/ddy6/looptimum_bridge#install-bridge-and-check-a-saved-result)
 to run trials and read that score.
 
 For bespoke scoring, use `client_harness_template/run_one_eval.py` with a custom
