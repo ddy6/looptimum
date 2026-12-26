@@ -8,10 +8,11 @@ Your evaluator runs the simulation, training job, pipeline or lab workflow in
 its own environment. Saved history supports inspection and restart between
 expensive evaluations.
 
-Version in this checkout: `v1.1.0`. See the
-[published release](https://github.com/ddy6/looptimum/releases/tag/v1.1.0),
-[release notes](docs/releases/v1.1.0.md) and
-[migration guide](docs/migration-v1.md) for existing campaigns.
+Version in this checkout: `v1.2.0`. **UNPUBLISHED candidate.** See the
+[candidate notes](docs/releases/v1.2.0.md) and
+[migration guide](docs/migration-v1.md). The
+[published v1.1.0 release](https://github.com/ddy6/looptimum/releases/tag/v1.1.0)
+remains available.
 
 ## Run a first campaign
 
@@ -22,6 +23,9 @@ Python 3.11+ is required; the default proxy path needs no numerical packages.
 The source checkout supplies the controller templates and CLI. The wheel
 packages the preview service and offers optional dependencies. See the
 [installation routes](docs/packages.md#installation-routes).
+
+For local synthetic assignment and recovery tests, see the
+[provisional stage command](docs/stage-accounting.md).
 
 ## Connect your workload
 

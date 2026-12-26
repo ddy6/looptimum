@@ -64,6 +64,9 @@ def test_portable_copy_is_self_contained_and_validates_from_an_empty_destination
         if variant == "bo_client_demo"
         else set()
     )
+    if variant == "bo_client":
+        expected_modules |= {"stage_protocol.py", "stage_store.py"}
+        assert (vendor_root / "schemas/stage/request.schema.json").is_file()
     assert {path.name for path in vendor_root.glob("*.py")} == expected_modules
     assert {path.name for path in (vendor_root / "schemas").glob("*.json")} == SCHEMAS
 

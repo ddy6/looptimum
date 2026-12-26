@@ -1,6 +1,6 @@
 # Ax backend
 
-The native Ax backend is optional in Looptimum `v1.1.0`.
+The native Ax backend is optional in Looptimum `v1.2.0`.
 It uses Ax 1.3.1 and its compatible BoTorch stack to generate trials
 through the existing `suggest -> evaluate -> ingest` workflow. Default proxy
 behavior and the existing direct BoTorch options remain available.
@@ -61,7 +61,7 @@ switch the campaign to proxy generation.
 
 ## Supported surface
 
-The following is released **contract 1** support. The current source also adds
+The following is released **contract 1** support. The controller also supports
 [contract 2 (v1.1.0)](ax-contract2.md), explicitly selected with
 `optimizer.ax.contract_version: 2`; its new state/payload identities and
 measurement, conditional-space and Pareto rules are documented separately.
@@ -106,7 +106,7 @@ a proxy suggestion. Contract-1 suggestion/result/status payloads retain the
 existing `0.3.x` surface; contract-2 payloads use `0.4.x`, with compatible older
 result payloads accepted under the contract-2 validation rules. Status identifies
 the internal `state_schema_version` and optimizer snapshot pointer for an Ax campaign.
-These state versions are independent of package version `1.1.0`.
+These state versions are independent of package version `1.2.0`.
 See the [v1 stability policy](stability-guarantees.md) and
 [migration guide](migration-v1.md) for upgrade and rollback boundaries.
 

@@ -110,6 +110,16 @@ def test_release_gate_rejects_conflicting_version_boundaries(tmp_path, damage):
     assert checks.source_errors(root, RELEASE_VERSION)
 
 
+@pytest.mark.parametrize("invalid", ["1.2.0a1", "1.2.0.dev1", "1.2.0+local", "01.2.0"])
+def test_release_gate_rejects_unapproved_version_even_without_expected_version(tmp_path, invalid):
+    root = checkout(tmp_path)
+    path = root / "pyproject.toml"
+    path.write_text(
+        path.read_text().replace(f'version = "{RELEASE_VERSION}"', f'version = "{invalid}"')
+    )
+    assert "Release version must be a final semantic version" in checks.source_errors(root)
+
+
 def test_release_wheel_rejects_default_optimizer_dependency_and_missing_assets(tmp_path):
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     path = tmp_path / "looptimum.whl"

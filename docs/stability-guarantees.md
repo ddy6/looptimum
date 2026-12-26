@@ -1,8 +1,8 @@
 # Stability Guarantees
 
 The stable `v1.x` contract covers the repository templates and their file-backed
-workflow. Version in this checkout: `v1.1.0`. Publication is identified by the
-[GitHub release/tag](https://github.com/ddy6/looptimum/releases), not by this text.
+workflow. Version in this checkout: `v1.2.0`. **UNPUBLISHED candidate.**
+See the [published releases](https://github.com/ddy6/looptimum/releases).
 See the [upgrade guide](migration-v1.md) and [release procedure](release-guide.md).
 
 ## Stable Surface
@@ -39,9 +39,9 @@ Unsupported Ax features are rejected explicitly, not silently approximated.
 Package, canonical state, evaluator payload and optimizer snapshot versions
 serve different purposes and are not renumbered together:
 
-| Surface | Version in v1.1.0 | Compatibility |
+| Surface | Version in v1.2.0 | Compatibility |
 | --- | --- | --- |
-| Package / repository tag | `1.1.0` / `v1.1.0` | Semantic Versioning for the stable surface |
+| Candidate package | `1.2.0` | UNPUBLISHED candidate |
 | Legacy canonical state | `0.3.x` (new state `0.3.0`) | Existing `0.3.x` remains readable without a forced rewrite |
 | Ax contract-1 canonical state | `0.4.x` (new state `0.4.0`) | Requires explicit Ax backend metadata and optimizer format `1` |
 | Ax contract-2 canonical state | `0.5.x` (new state `0.5.0`) | Explicit opt-in, validated rebuild or fresh campaign; optimizer format `2` |
@@ -70,10 +70,15 @@ lifecycle operations continue to work without importing the optimizer stack.
 
 ## Preview and Internal Surfaces
 
+The provisional [stage command](stage-accounting.md) uses a separate local
+campaign with stage state `0.7.0` and ledger version `1`. Its format and CLI
+are outside the stable template contract. Keep the matching reader and
+evidence together for recovery.
+
 The optional [service API](service-api-preview.md),
 [dashboard](dashboard-preview.md), [authentication](auth-preview.md) and
 [controller coordination](coordination-preview.md) remain preview-only, outside
-the stable `v1.x` compatibility promise. Their `1.1.0-preview` service metadata
+the stable `v1.x` compatibility promise. Their `1.2.0-preview` service metadata
 does not promote them to a stable hosted or distributed control plane.
 The supported topology remains one controller/writer per campaign with local
 file locking. External evaluator behavior is owned by the integration.

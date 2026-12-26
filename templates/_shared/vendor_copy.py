@@ -10,6 +10,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
+from runtime import check_stage_path
 from runtime_paths import DEFAULT_PATHS, resolve_runtime_paths
 
 RUNTIME_MODULES = (
@@ -65,6 +66,10 @@ def _runtime_modules(template_dir: Path) -> tuple[str, ...]:
                 return tuple(name for name in RUNTIME_MODULES if name not in optional)
             if backends != ("legacy", "ax"):
                 raise SystemExit("Unsupported portable optimizer capability declaration")
+    if any(
+        isinstance(node, ast.FunctionDef) and node.name == "_stage_command" for node in tree.body
+    ):
+        return (*RUNTIME_MODULES, "stage_protocol.py", "stage_store.py")
     return RUNTIME_MODULES
 
 
@@ -107,6 +112,12 @@ def _configured_artifacts(template_dir: Path) -> frozenset[str]:
     )
     # Following aliases can reintroduce excluded history or external files.
     for source in template_dir.rglob("*"):
+        if source.name == "bo_state.json" and source.parent.name == "state":
+            check_stage_path(source.parent.parent)
+        if source.name in {".looptimum-stage.json", "stage_view.json"} or source.name.startswith(
+            ".stage-tmp-"
+        ):
+            raise SystemExit("Cannot copy a controller containing stage evidence")
         if source.is_symlink():
             raise SystemExit(
                 f"Fresh copy does not follow source symlinks: {source.relative_to(template_dir)}"
@@ -216,6 +227,8 @@ def main() -> None:
     if destination_dir == template_dir or template_dir in destination_dir.parents:
         raise SystemExit("Destination must not be the template directory or one of its children")
 
+    check_stage_path(template_dir)
+    check_stage_path(destination_dir)
     _require_empty_destination(destination_dir)
     modules = _runtime_modules(template_dir)
     artifacts = _configured_artifacts(template_dir)
@@ -228,6 +241,10 @@ def main() -> None:
         ignore=_template_copy_ignore(template_dir, artifacts),
     )
     _vendor_runtime(shared_root, destination_dir, schema_filenames, modules)
+    if "stage_protocol.py" in modules:
+        stage_dir = destination_dir / VENDORED_SCHEMA_RELATIVE_DIR / "stage"
+        stage_dir.mkdir()
+        shutil.copy2(shared_root / "schemas/stage/request.schema.json", stage_dir)
     if (destination_dir / "requirements-ax.txt").is_file():
         # Installation tooling is separate from the runtime and has no third-party imports.
         for filename in ("ax_install.py", "ax-constraints.txt"):

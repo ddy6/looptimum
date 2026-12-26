@@ -239,7 +239,7 @@ Constraint pointers:
 - legacy campaigns retain `0.3.x` state; new legacy state uses `0.3.0`.
 - Ax contract-1 campaigns use explicitly marked `0.4.x` state and optimizer format `1`.
   Their evaluator/status payloads remain `0.3.0`, with an additional internal
-  `state_schema_version` in status. Package version is independently `1.1.0`.
+  `state_schema_version` in status. Package version is independently `1.2.0`.
 - Opt-in [Ax contract 2](ax-contract2.md) uses state `0.5.x`, optimizer format `2`
   and evaluator/status `0.4.x`; existing campaigns are not implicitly upgraded.
 - earlier `0.3.x` state loads transparently. Released v0.4.0 controllers reject

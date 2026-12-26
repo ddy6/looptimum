@@ -75,6 +75,8 @@ class ControllerHooks(Protocol):
 
     def _runtime_paths(self, root: Path, cfg: JSONDict) -> PathMap: ...
 
+    def check_maintenance_paths(self, root: Path, paths: PathMap) -> None: ...
+
     def _save_state_and_rows(self, paths: PathMap, state: JSONDict) -> None: ...
 
     def atomic_write_json(self, path: Path, payload: Any, *, indent: int = 2) -> None: ...
@@ -324,6 +326,7 @@ def cmd_reset(args: argparse.Namespace, *, api: ControllerHooks) -> None:
     if not isinstance(cfg, dict):
         raise ValueError("bo_config must be an object")
     paths = api._runtime_paths(root, cfg)
+    api.check_maintenance_paths(root, paths)
     archive_enabled = True if args.archive is None else bool(args.archive)
     _confirm_reset(args, root=root, archive_enabled=archive_enabled)
     targets = api.reset_artifact_paths(root, paths)
@@ -433,6 +436,7 @@ def cmd_restore(args: argparse.Namespace, *, api: ControllerHooks) -> None:
     if not isinstance(cfg, dict):
         raise ValueError("bo_config must be an object")
     paths = api._runtime_paths(root, cfg)
+    api.check_maintenance_paths(root, paths)
     _confirm_restore(args, root=root, archive_id=args.archive_id)
     lock_timeout = api.resolve_lock_timeout_seconds(cfg, args.lock_timeout_seconds)
     with api.hold_exclusive_lock(

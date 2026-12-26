@@ -50,8 +50,69 @@ _PATH_HELPERS = _load_path_helpers()
 DEFAULT_PATHS: dict[str, str] = _PATH_HELPERS.DEFAULT_PATHS
 
 
+_STAGE_SENTINELS = (".looptimum-stage.json", "state/stage_view.json")
+
+
+def check_stage_path(path: Path) -> None:
+    """Keep ordinary readers away from stages, even through redirected output."""
+    resolved = path.resolve()
+    for root in (resolved, *resolved.parents):
+        _guard_stage(root)
+
+
+def _guard_stage(root: Path) -> None:
+    if any(os.path.lexists(root / sentinel) for sentinel in _STAGE_SENTINELS):
+        raise ValueError("Use the stage protocol for this campaign")
+    state = root / "state/bo_state.json"
+    # A missing marker and projection never turn the ledger into an ordinary root.
+    if not state.parent.is_symlink() and not state.is_symlink() and state.is_file():
+        with state.open("rb") as stream:
+            prefix = stream.read(1024)
+        if re.match(rb'^\{"campaign_id":"[A-Za-z0-9_.-]{1,128}","ledger_version":', prefix):
+            raise ValueError("Stage ledger without its marker")
+
+
 def resolve_runtime_paths(project_root: Path, paths_cfg: dict[str, Any]) -> dict[str, Path]:
-    return cast(dict[str, Path], _PATH_HELPERS.resolve_runtime_paths(project_root, paths_cfg))
+    paths = cast(dict[str, Path], _PATH_HELPERS.resolve_runtime_paths(project_root, paths_cfg))
+    roots = {project_root.resolve()}
+    for path in paths.values():
+        roots.add(path)
+        roots.update(path.parents)
+    for root in roots:
+        _guard_stage(root)
+    # Legacy trial directories are derived from a configurable parent. A
+    # nested campaign or a redirected trial must fail before lock acquisition.
+    for trial in paths["trials_dir"].glob("trial_*"):
+        if trial.is_symlink():
+            check_stage_path(trial)
+        else:
+            _guard_stage(trial)
+    return paths
+
+
+def check_output_path(path: Path) -> None:
+    check_stage_path(path)
+
+
+def check_maintenance_paths(root: Path, paths: dict[str, Path]) -> None:
+    """Refuse recursive maintenance containing an independent stage root."""
+    targets = {
+        *paths.values(),
+        root / "examples/_demo_result.json",
+        paths["state_file"].parent / "reset_archives",
+    }
+
+    def fail(error: OSError) -> None:
+        raise error
+
+    for target in targets:
+        check_stage_path(target)
+        if target.is_dir():
+            for directory, dirs, files in os.walk(target.resolve(), onerror=fail):
+                if "bo_state.json" in files and Path(directory).name == "state":
+                    _guard_stage(Path(directory).parent)
+                if {".looptimum-stage.json", "stage_view.json"}.intersection(dirs + files):
+                    raise ValueError("Maintenance target contains a stage campaign")
 
 
 def _parse_semver(value: Any, *, field_name: str) -> tuple[int, int, int]:
@@ -89,6 +150,8 @@ def _warn_legacy_state_once(state_path: Path, *, legacy_version: str | None) -> 
 
 
 def normalize_state_schema_version(state: dict[str, Any], *, state_path: Path) -> dict[str, Any]:
+    if "ledger_version" in state:
+        raise ValueError("Stage state requires the stage protocol")
     raw_version = state.get("schema_version")
     optimizer = state.get("optimizer")
     ax_state = isinstance(optimizer, dict) and optimizer.get("backend") == "ax"
@@ -283,7 +346,9 @@ def pending_age_seconds(pending_entry: dict[str, Any], *, now: float) -> float:
 
 
 def trial_dir(trials_root: Path, trial_id: int) -> Path:
-    return trials_root / f"trial_{int(trial_id)}"
+    trial = trials_root / f"trial_{int(trial_id)}"
+    check_stage_path(trial)
+    return trial
 
 
 def trial_manifest_path(trials_root: Path, trial_id: int) -> Path:
@@ -403,6 +468,11 @@ class ExclusiveFileLock:
                 time.sleep(self.poll_interval_seconds)
 
         self.wait_seconds = time.monotonic() - start
+        try:
+            check_stage_path(self.path)
+        except Exception:
+            self.release()
+            raise
         meta = {
             "pid": os.getpid(),
             "acquired_at": time.time(),

@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local stage request v1",
+  "description": "Structural contract for one explicit or scheduled point at a time. The controller also checks raw JSON types, duplicate keys, exact numeric conversion, plan order, feasibility, identity, digests and revision history. No request authorizes a launch.",
+  "type": "object",
+  "required": ["version", "operation"],
+  "properties": {"version": {"const": 1}},
+  "oneOf": [
+    {
+      "properties": {"operation": {"enum": ["capabilities", "status", "history", "repair"]}}
+    },
+    {
+      "required": ["plan"],
+      "properties": {"operation": {"const": "validate"}, "plan": {"$ref": "#/$defs/plan"}}
+    },
+    {
+      "required": ["plan", "params", "training_seed", "parent"],
+      "properties": {
+        "operation": {"const": "validate_point"},
+        "plan": {"$ref": "#/$defs/plan"},
+        "params": {"$ref": "#/$defs/params"},
+        "training_seed": {"$ref": "#/$defs/natural"},
+        "parent": {"$ref": "#/$defs/optional_parent"}
+      }
+    },
+    {
+      "required": ["campaign_id", "plan"],
+      "properties": {
+        "operation": {"const": "init"},
+        "campaign_id": {"$ref": "#/$defs/id"},
+        "plan": {"$ref": "#/$defs/plan"}
+      }
+    },
+    {
+      "$ref": "#/$defs/key",
+      "properties": {"operation": {"const": "lookup"}}
+    },
+    {
+      "$ref": "#/$defs/key",
+      "required": ["expected_revision"],
+      "properties": {"operation": {"const": "suggest"}, "expected_revision": {"$ref": "#/$defs/natural"}}
+    },
+    {
+      "$ref": "#/$defs/key",
+      "required": ["expected_revision", "params", "training_seed", "parent"],
+      "properties": {
+        "operation": {"const": "allocate"},
+        "expected_revision": {"$ref": "#/$defs/natural"},
+        "params": {"$ref": "#/$defs/params"},
+        "training_seed": {"$ref": "#/$defs/natural"},
+        "parent": {"$ref": "#/$defs/optional_parent"}
+      }
+    },
+    {
+      "$ref": "#/$defs/key",
+      "required": ["expected_revision", "exit_code", "capture_utf8", "capture_digest"],
+      "properties": {
+        "operation": {"const": "ingest"},
+        "expected_revision": {"$ref": "#/$defs/natural"},
+        "exit_code": {"type": "integer"},
+        "capture_utf8": {
+          "type": "string",
+          "description": "Exact original UTF-8 text. An invalid capture can be held as evidence."
+        },
+        "capture_digest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "natural": {"type": "integer", "minimum": 0},
+    "positive": {"type": "integer", "minimum": 1},
+    "text": {"type": "string", "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f]+$"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}(?![\\s\\S])"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "refs": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/sha256"}
+    },
+    "purpose": {"enum": ["search", "confirmation"]},
+    "key": {
+      "type": "object",
+      "required": ["request_id", "slot"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/id"},
+        "slot": {"type": "string", "pattern": "^[0-9]{6}$", "maxLength": 6, "not": {"const": "000000"}}
+      }
+    },
+    "references": {
+      "type": "object",
+      "required": ["source_revision", "environment_digest", "input_refs"],
+      "properties": {
+        "source_revision": {"$ref": "#/$defs/text"},
+        "environment_digest": {"$ref": "#/$defs/sha256"},
+        "input_refs": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "evidence": {
+      "$ref": "#/$defs/references",
+      "required": ["split_digest", "validator_digest"],
+      "properties": {
+        "split_digest": {"$ref": "#/$defs/sha256"},
+        "validator_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "parent": {
+      "type": "object",
+      "required": ["origin", "source_revision", "case_id", "attempt", "record_digest", "evidence_refs", "decision_revision"],
+      "properties": {
+        "origin": {"$ref": "#/$defs/text"},
+        "source_revision": {"$ref": "#/$defs/text"},
+        "case_id": {"$ref": "#/$defs/text"},
+        "attempt": {"$ref": "#/$defs/positive"},
+        "record_digest": {"$ref": "#/$defs/sha256"},
+        "evidence_refs": {"$ref": "#/$defs/refs"},
+        "decision_revision": {"$ref": "#/$defs/natural"}
+      },
+      "additionalProperties": false
+    },
+    "optional_parent": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/parent"}]},
+    "bounds": {
+      "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}
+    },
+    "value": {"oneOf": [{"type": "number"}, {"$ref": "#/$defs/text"}]},
+    "name": {
+      "$ref": "#/$defs/text",
+      "not": {"enum": ["seed", "assignment_file", "params_file", "output_file"]}
+    },
+    "fixed": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/text", "not": {"const": "seed"}},
+      "additionalProperties": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/value"}]}
+    },
+    "params": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/value"}
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {"name": {"$ref": "#/$defs/name"}},
+      "oneOf": [
+        {
+          "required": ["bounds"],
+          "properties": {"type": {"const": "float"}, "bounds": {"$ref": "#/$defs/bounds"}, "scale": {"enum": ["linear", "log"]}}
+        },
+        {
+          "required": ["bounds"],
+          "properties": {
+            "type": {"const": "int"}, "scale": {"const": "linear"},
+            "bounds": {"$ref": "#/$defs/bounds", "items": {"type": "integer"}}
+          }
+        },
+        {
+          "required": ["choices"],
+          "properties": {
+            "type": {"const": "categorical"},
+            "choices": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"$ref": "#/$defs/value"}
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "training_seeds": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/natural"}
+    },
+    "plan": {
+      "$ref": "#/$defs/evidence",
+      "oneOf": [
+        {
+          "properties": {
+            "policy": {"const": "explicit"},
+            "parameters": {"items": {"not": {"required": ["scale"]}}}
+          }
+        },
+        {
+          "required": ["schedule"],
+          "properties": {
+            "policy": {"const": "ordinary"}, "purpose": {"const": "search"},
+            "trial_cap": {"maximum": 40},
+            "schedule": {
+              "type": "object", "additionalProperties": false,
+              "required": ["training_seed", "initial_random_trials", "candidate_pool_size", "repeat"],
+              "properties": {
+                "training_seed": {"$ref": "#/$defs/natural"},
+                "initial_random_trials": {"$ref": "#/$defs/positive", "maximum": 256},
+                "candidate_pool_size": {"$ref": "#/$defs/positive", "maximum": 600},
+                "repeat": {"const": "allow"}
+              }
+            }
+          }
+        },
+        {
+          "required": ["schedule"],
+          "properties": {
+            "policy": {"const": "finite"}, "purpose": {"const": "search"},
+            "trial_cap": {"maximum": 256},
+            "parameters": {"items": {"properties": {"type": {"enum": ["int", "categorical"]}}}},
+            "schedule": {
+              "type": "object", "additionalProperties": false,
+              "required": ["training_seeds", "repeat"],
+              "properties": {
+                "training_seeds": {"$ref": "#/$defs/training_seeds"},
+                "repeat": {"enum": ["none", "seed_major"]}
+              },
+              "if": {"properties": {"repeat": {"const": "none"}}},
+              "then": {"properties": {"training_seeds": {"maxItems": 1}}},
+              "else": {"properties": {"training_seeds": {"minItems": 2}}}
+            }
+          }
+        },
+        {
+          "required": ["schedule"],
+          "properties": {
+            "policy": {"const": "confirmation"}, "purpose": {"const": "confirmation"},
+            "trial_cap": {"maximum": 256},
+            "schedule": {
+              "type": "object", "additionalProperties": false,
+              "required": ["training_seeds", "params", "parent"],
+              "properties": {
+                "training_seeds": {"$ref": "#/$defs/training_seeds"},
+                "params": {"$ref": "#/$defs/params"}, "parent": {"$ref": "#/$defs/parent"}
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "manifest_version", "case_contract_version", "state_version", "ledger_version",
+        "purpose", "template_id", "controller_seed", "policy", "trial_cap", "pending_limit",
+        "automatic_retries", "storage", "fixed", "parameter_order", "parameters", "required_checks", "objective"
+      ],
+      "properties": {
+        "manifest_version": {"const": 3},
+        "case_contract_version": {"const": 1},
+        "state_version": {"const": "0.7.0"},
+        "ledger_version": {"const": 1},
+        "purpose": {"$ref": "#/$defs/purpose"},
+        "template_id": {"$ref": "#/$defs/id"},
+        "controller_seed": {"$ref": "#/$defs/natural"},
+        "policy": {"type": "string"},
+        "trial_cap": {"$ref": "#/$defs/positive"},
+        "pending_limit": {"const": 1},
+        "automatic_retries": {"const": 0},
+        "storage": {"const": "local"},
+        "fixed": {"$ref": "#/$defs/fixed"},
+        "parameter_order": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/name"}
+        },
+        "parameters": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/parameter"}
+        },
+        "required_checks": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/text"}
+        },
+        "objective": {
+          "type": "object",
+          "required": ["direction", "unit", "inclusive_bounds"],
+          "properties": {
+            "direction": {"enum": ["minimize", "maximize"]},
+            "unit": {"$ref": "#/$defs/text"},
+            "inclusive_bounds": {"$ref": "#/$defs/bounds"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "stage_assignment": {
+      "$ref": "#/$defs/key",
+      "required": [
+        "kind", "version", "campaign_id", "plan_digest", "revision", "trial_id", "purpose",
+        "parameter_digest", "template_id", "training_seed", "input_refs", "parent"
+      ],
+      "properties": {
+        "kind": {"const": "stage_assignment"},
+        "version": {"const": 1},
+        "campaign_id": {"$ref": "#/$defs/id"},
+        "plan_digest": {"$ref": "#/$defs/sha256"},
+        "revision": {"$ref": "#/$defs/positive"},
+        "trial_id": {"$ref": "#/$defs/positive"},
+        "purpose": {"$ref": "#/$defs/purpose"},
+        "parameter_digest": {"$ref": "#/$defs/sha256"},
+        "template_id": {"$ref": "#/$defs/id"},
+        "training_seed": {"$ref": "#/$defs/natural"},
+        "input_refs": {"$ref": "#/$defs/refs"},
+        "parent": {"$ref": "#/$defs/optional_parent"}
+      },
+      "if": {"properties": {"purpose": {"const": "confirmation"}}},
+      "then": {"properties": {"parent": {"$ref": "#/$defs/parent"}}},
+      "else": {"properties": {"parent": {"type": "null"}}},
+      "unevaluatedProperties": false
+    },
+    "capture_fields": {
+      "$ref": "#/$defs/references",
+      "required": ["case_id", "attempt", "assignment_digest", "parent", "resolved", "status", "outcome"],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/text"},
+        "attempt": {"const": 1},
+        "assignment_digest": {"$ref": "#/$defs/sha256"},
+        "parent": {"$ref": "#/$defs/optional_parent"},
+        "resolved": {
+          "type": "object",
+          "required": ["fixed", "searched", "seed"],
+          "properties": {
+            "fixed": {"$ref": "#/$defs/fixed"},
+            "searched": {"$ref": "#/$defs/params"},
+            "seed": {"$ref": "#/$defs/natural"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["checks", "contract_check", "metric_unit", "metric_decimal"],
+          "properties": {
+            "status": {"const": "ok"},
+            "outcome": {"const": "ok"},
+            "checks": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": ["name", "passed"],
+                "properties": {"name": {"$ref": "#/$defs/text"}, "passed": {"const": true}},
+                "additionalProperties": false
+              }
+            },
+            "contract_check": {"const": {"passed": true}},
+            "metric_unit": {"$ref": "#/$defs/text"},
+            "metric_decimal": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "required": ["status_reason"],
+          "properties": {
+            "status": {"const": "config_failed"},
+            "outcome": {"const": "config_failed"},
+            "status_reason": {"type": "string", "pattern": "\\S"}
+          }
+        }
+      ]
+    },
+    "capture": {
+      "allOf": [{"$ref": "#/$defs/capture_fields"}, {"$ref": "#/$defs/evidence"}],
+      "unevaluatedProperties": false
+    },
+    "stage_receipt": {
+      "$ref": "#/$defs/capture_fields",
+      "required": ["kind", "version", "capture_digest"],
+      "properties": {
+        "kind": {"const": "stage_receipt"},
+        "version": {"const": 1},
+        "capture_digest": {"$ref": "#/$defs/sha256"}
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

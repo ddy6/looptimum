@@ -49,7 +49,7 @@ examples demonstrate wiring; they do not establish performance on your workload.
 ## Maintain
 
 - [Contributing](../CONTRIBUTING.md) and [type safety](./type-safety.md).
-- [Release procedure](./release-guide.md) and [v1.1.0 release notes](./releases/v1.1.0.md).
+- [Release procedure](./release-guide.md), [v1.2.0 candidate notes](./releases/v1.2.0.md) and [v1.1.0 release notes](./releases/v1.1.0.md).
 - [Feedback loop](./feedback-loop.md).
 - [Looptimum website](https://looptimum.io/) and [pilot assessment](https://looptimum.io/pilot/).
 - [Pilot overview](../PILOT.md), [intake](../intake.md), and [working with Looptimum](./packages.md).

@@ -42,6 +42,7 @@ def _controller_hooks() -> SimpleNamespace:
         _pop_pending=_pop_pending,
         _render_report_markdown=_render_report_markdown,
         _runtime_paths=_runtime_paths,
+        check_maintenance_paths=_RUNTIME.check_maintenance_paths,
         _save_state_and_rows=_save_state_and_rows,
         atomic_write_json=atomic_write_json,
         atomic_write_text=atomic_write_text,
@@ -2661,6 +2662,7 @@ def cmd_export_observations(args: argparse.Namespace) -> None:
         raise ValueError("bo_config must be an object")
 
     output_path = Path(args.output_file).resolve()
+    _RUNTIME.check_output_path(output_path)
     row_format = args.format or infer_observation_format(output_path)
     paths = _runtime_paths(root, cfg)
     lock_timeout = resolve_lock_timeout_seconds(cfg, args.lock_timeout_seconds)
@@ -2920,6 +2922,7 @@ def cmd_prune_archives(args: argparse.Namespace) -> None:
         raise ValueError("bo_config must be an object")
 
     paths = _runtime_paths(root, cfg)
+    _RUNTIME.check_maintenance_paths(root, paths)
     keep_last = args.keep_last
     older_than_seconds = args.older_than_seconds
     _confirm_prune(args, root=root)
@@ -3255,7 +3258,8 @@ def cmd_demo(args: argparse.Namespace) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Looptimum: minimal client-facing optimization harness"
+        description="Looptimum: minimal client-facing optimization harness",
+        epilog="stage --project-root PATH reads one versioned JSON request on stdin.",
     )
     parser.add_argument(
         "command",
@@ -3389,7 +3393,129 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+_STAGE_MAX_BYTES = 1024 * 1024
+
+
+def _stage_propose(plan: JSONDict, rows: list[JSONDict]) -> tuple[JSONDict, JSONDict]:
+    """Replay native sequential search from a validated stage prefix."""
+    direction = plan["objective"]["direction"]
+    schema = normalize_objective_schema(
+        {
+            "primary_objective": {
+                "name": "metric",
+                "direction": direction,
+                "tolerance": 0.0,
+                "failure_handling": "record_and_continue",
+            },
+            "secondary_objectives": [],
+        }
+    )
+    params = normalize_search_space({"parameters": plan["parameters"]})
+    observations: list[JSONDict] = []
+    scores: list[float] = []
+    for row in rows:
+        event = row["events"][-1]
+        scored = event["decision"] == "score"
+        if scored:
+            scores.append(event["value_projection"])
+        observations.append(
+            {
+                "status": "ok" if scored else "failed",
+                "params": row["params"],
+                "objectives": {"metric": scores[-1]} if scored else {},
+            }
+        )
+    best = None
+    if scores:
+        best = {"objective_value": (min if direction == "minimize" else max)(scores)}
+    schedule = plan["schedule"]
+    cfg = {
+        "initial_random_trials": schedule["initial_random_trials"],
+        "candidate_pool_size": schedule["candidate_pool_size"],
+        "surrogate": {"type": "rbf_proxy", "length_scale": 0.22},
+        "acquisition": {"type": "ei", "xi": 0.01, "kappa": 1.8},
+    }
+    seed = plan["controller_seed"] + len(rows) + 1
+    return propose(
+        random.Random(seed), {"observations": observations, "best": best}, cfg, params, schema, seed
+    )
+
+
+def _stage_command() -> None:
+    """Read one local accounting request. Never fall back to a suggestion."""
+    code = 0
+    try:
+        if len(sys.argv) != 4 or sys.argv[2] != "--project-root" or not sys.argv[3]:
+            raise ValueError("Use stage --project-root PATH with one JSON request on stdin")
+        raw = sys.stdin.buffer.read(_STAGE_MAX_BYTES + 1)
+        if len(raw) > _STAGE_MAX_BYTES:
+            raise ValueError("Stage request exceeds 1 MiB")
+        protocol: Any = _load_shared_module("looptimum_stage_protocol", "stage_protocol.py")
+        protocol.proposer = _stage_propose
+        store = _load_shared_module("looptimum_stage_store", "stage_store.py")
+        request = protocol.decode(raw)
+        if not isinstance(request, dict):
+            raise ValueError("Expected a versioned stage request")
+        result: JSONDict
+        if request.get("operation") == "capabilities":
+            if type(request.get("version")) is not int or request != {
+                "version": 1,
+                "operation": "capabilities",
+            }:
+                raise ValueError("Invalid stage capabilities request")
+            result = {
+                "version": 1,
+                "state_version": "0.7.0",
+                "ledger_version": 1,
+                "assignment_version": 1,
+                "receipt_version": 1,
+                "operations": [
+                    "capabilities",
+                    "validate",
+                    "validate_point",
+                    "history",
+                    "init",
+                    "allocate",
+                    "suggest",
+                    "lookup",
+                    "ingest",
+                    "status",
+                    "repair",
+                ],
+                "policy": "explicit",
+                "policies": ["explicit", "ordinary", "finite", "confirmation"],
+                "pending_limit": 1,
+                "automatic_retries": 0,
+                "max_request_bytes": _STAGE_MAX_BYTES,
+                "max_state_bytes": store.LIMIT,
+                "storage": "local",
+            }
+        elif request.get("operation") in ("validate", "validate_point"):
+            _, result = protocol.transition(None, request)
+        else:
+            result = store.execute(Path(sys.argv[3]), request, protocol)
+        response = {**result, "ok": True, "live": False, "launch_authorized": False}
+        output = json.dumps(response, allow_nan=False)
+    except Exception as exc:
+        # A failed write may have committed. Only a verified lookup can resolve it.
+        code = 2 if isinstance(exc, ValueError) else 3
+        output = json.dumps(
+            {
+                "ok": False,
+                "error": str(exc) or "Stage operation unavailable",
+                "live": False,
+                "launch_authorized": False,
+            }
+        )
+    print(output)
+    if code:
+        raise SystemExit(code)
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["stage"]:
+        _stage_command()
+        return
     args = parse_args()
     commands = {
         "suggest": cmd_suggest,
@@ -3414,6 +3540,7 @@ def main() -> None:
         "doctor": cmd_doctor,
     }
     try:
+        _RUNTIME.check_stage_path(Path(args.project_root))
         commands[args.command](args)
     except SystemExit:
         raise

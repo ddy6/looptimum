@@ -37,6 +37,7 @@ def _controller_hooks() -> SimpleNamespace:
         _pop_pending=_pop_pending,
         _render_report_markdown=_render_report_markdown,
         _runtime_paths=_runtime_paths,
+        check_maintenance_paths=_RUNTIME.check_maintenance_paths,
         _save_state_and_rows=_save_state_and_rows,
         atomic_write_json=atomic_write_json,
         atomic_write_text=atomic_write_text,
@@ -2369,6 +2370,7 @@ def cmd_export_observations(args: argparse.Namespace) -> None:
         raise ValueError("bo_config must be an object")
 
     output_path = Path(args.output_file).resolve()
+    _RUNTIME.check_output_path(output_path)
     row_format = args.format or infer_observation_format(output_path)
     paths = _runtime_paths(root, cfg)
     lock_timeout = resolve_lock_timeout_seconds(cfg, args.lock_timeout_seconds)
@@ -2632,6 +2634,7 @@ def cmd_prune_archives(args: argparse.Namespace) -> None:
         raise ValueError("bo_config must be an object")
 
     paths = _runtime_paths(root, cfg)
+    _RUNTIME.check_maintenance_paths(root, paths)
     keep_last = args.keep_last
     older_than_seconds = args.older_than_seconds
     _confirm_prune(args, root=root)
@@ -3092,6 +3095,7 @@ def main() -> None:
         "doctor": cmd_doctor,
     }
     try:
+        _RUNTIME.check_stage_path(Path(args.project_root))
         commands[args.command](args)
     except SystemExit:
         raise

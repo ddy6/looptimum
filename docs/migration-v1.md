@@ -1,11 +1,24 @@
-# Upgrade within v1.x (current package v1.1.0)
+# Upgrade within v1.x (candidate v1.2.0)
 
-v1.1.0 retains proxy/direct-BoTorch defaults and the contract-1 native Ax
-workflow introduced in v1.0.0. It adds explicit opt-in Ax contract 2 for known
-measurement errors, exact typed conditional spaces, measured constraints and
-Pareto acquisition. Package `1.1.0` does not renumber campaign state or evaluator
-payloads. Read the
-[stability policy](stability-guarantees.md) before changing a live campaign.
+**UNPUBLISHED candidate.** Existing proxy, direct BoTorch and optional Ax
+workflows retain their defaults. Installing this version alone leaves existing
+campaign state and evaluator contracts unchanged. See the
+[stability policy](stability-guarantees.md) and
+[candidate notes](releases/v1.2.0.md).
+
+## Starting a stage campaign
+
+The provisional [stage command](stage-accounting.md) is opt-in. Use a fresh,
+empty local directory for each stage. Continue existing campaigns with their
+original reader. There is no in-place conversion between campaign formats.
+
+1. Check capabilities and validate the plan, typed domains, controller seed,
+   training seeds and trial limit. Keep the plan and its evidence together.
+2. For Bridge, use the separate `stage` commands and a version 3 manifest.
+   Check the manifest before explicitly starting a trusted local evaluator.
+3. After an interruption, inspect status and look up the original request and
+   slot. Keep the original capture bytes. An unknown outcome requires manual
+   review. Do not issue a replacement assignment or retry a launch.
 
 ## Before replacing a controller
 
@@ -88,6 +101,7 @@ It does not recover the lost generator's exact next proposal.
 
 | Campaign | Rollback boundary |
 | --- | --- |
+| Stage campaign | Preserve the complete directory, evidence and matching controller. Reconcile pending charges before restoring a verified backup. An ordinary reader cannot continue a stage campaign. |
 | Legacy state `0.3.x` | Restore the reviewed older controller/environment with the unchanged legacy configuration. The retained v0.4.0 state reader is tested against this series. Full behavior across arbitrary older releases is not promised. |
 | State upgraded from missing/`0.2.x` | Restore the complete pre-upgrade backup when the older controller needs the original representation. |
 | Ax contract-2 state `0.5.x` | Released v1.0.0 readers reject this series. Restore the matched pre-upgrade controller/state/configuration/environment backup; never relabel state to force a downgrade. |
@@ -100,8 +114,8 @@ switching. Observation export/import into a fresh legacy campaign is a separate
 warm start, not rollback with preserved trial IDs, leases or generation state.
 
 Preview service/dashboard/auth/coordination deployments retain preview scope.
-Their metadata is `1.1.0-preview`; this release does not change their
-registry schema or make their APIs part of the stable template contract.
+Their metadata is `1.2.0-preview`. The registry schema is unchanged and
+their APIs remain outside the stable template contract.
 
 ## Opt-in Ax contract 2 in v1.1.0
 

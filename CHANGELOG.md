@@ -8,6 +8,17 @@ Earlier entries retain their historical `0.x` compatibility policy.
 
 ## [Unreleased]
 
+## [1.2.0] - UNPUBLISHED candidate
+
+### Added
+
+- The ordinary controller's provisional [stage command](docs/stage-accounting.md)
+  accepts explicit points and typed schedules in separate local campaigns.
+  Controller seeds and training seeds have distinct roles.
+- Request and slot identities bind charges to assignments. Verified captures
+  reconcile those charges. Ambiguous evidence holds the pending assignment
+  for review, with zero automatic retries.
+
 ### Changed
 
 - The [Looptimum website](https://looptimum.io/) and its build checks moved to
